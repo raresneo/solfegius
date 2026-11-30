@@ -3,3 +3,4 @@ Cerere 2: verificare după importul v0.3.3, fără regenerare (clipurile și poz
 Cerere 3: încă 15 poze Rares-(ME) pentru v0.3.4 (toate desenele în afară de punctul luminos, plus 6 poze proprii de pas)
 Cerere 4: verificare după importul v0.3.4, fără regenerare
 Cerere 5: v0.3.5, valul 1 din cercetare: 11 poze noi
+Cerere 6: verificare după generarea v0.3.5, fără regenerare
