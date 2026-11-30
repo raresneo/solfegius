@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { ARTS, GUIDED } from '../src/scena/guided.ts';
-import { FOTO, sayHash } from '../src/scena/media.ts';
+import { FOTO, FOTO_ARTS, FOTO_PICS, OVERLAY, sayHash } from '../src/scena/media.ts';
 
 const says = GUIDED.flatMap((g) => g.steps.map((s) => s.say));
 
@@ -14,11 +14,12 @@ test('cheia clipului: stabilă, aceeași pentru ș compus sau descompus, unică 
   assert.equal(new Set(says.map(sayHash)).size, says.length, 'două instrucțiuni au aceeași cheie');
 });
 
-test('pozele: 18 pași cu poză, toți din lista desenelor, fără dubluri', () => {
-  assert.equal(FOTO.length, 18);
-  assert.equal(new Set(FOTO).size, FOTO.length);
-  for (const f of FOTO) assert.ok((ARTS as readonly string[]).includes(f), f);
-  for (const keep of ['breath', 'metro', 'scan', 'circle-s', 'dot']) assert.ok(!(FOTO as readonly string[]).includes(keep), `${keep} rămâne desen animat`);
+test('pozele: fiecare desen are poză în afară de punctul luminos; pozele proprii sunt folosite', () => {
+  assert.equal(new Set(FOTO).size, FOTO.length, 'fără dubluri');
+  assert.deepEqual([...ARTS].filter((a) => !FOTO_ARTS.includes(a)), ['dot'], 'doar punctul luminos rămâne desen');
+  const pics = GUIDED.flatMap((g) => g.steps.map((s) => s.pic).filter((p): p is string => !!p));
+  assert.deepEqual([...new Set(pics)].sort(), [...FOTO_PICS].sort(), 'fiecare poză proprie e pe un pas');
+  for (const o of OVERLAY) assert.ok(FOTO_ARTS.includes(o), `${o}: animația stă peste o poză`);
 });
 
 test('sursele pozelor: doar pași cu poză, doar https', () => {

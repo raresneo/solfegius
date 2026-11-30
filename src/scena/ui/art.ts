@@ -1,8 +1,9 @@
-// Ilustrațiile pașilor ghidați. Pozele cu Rareș arată postura (public/foto); desenele SVG din cod, animate din CSS,
-// arată mișcarea (respirație, cercuri, scanare, metronom) și rămân de rezervă când poza lipsește sau nu se încarcă.
+// Ilustrațiile pașilor ghidați. Pozele cu Rareș arată postura și privirea (public/foto); peste ele, unde contează
+// mișcarea, rămâne un desen animat (respirația, scanarea, cercurile, pendulul). Desenele SVG din cod sunt și rezerva
+// când poza lipsește sau nu se încarcă. Punctul luminos rămâne desen: acolo ecranul întunecat e exercițiul.
 import { h } from '../../ui/dom.ts';
 import type { ArtName } from '../guided.ts';
-import { fotoSrc, hasFoto } from '../media.ts';
+import { OVERLAY, fotoSrc, hasFoto } from '../media.ts';
 
 const GROUND = '<path class="gr" d="M46 150h108"/>';
 const head = (x: number, y: number, r = 12): string => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
@@ -74,21 +75,42 @@ const SVG: Record<ArtName, string> = {
     '<path class="ln ok a-pop" d="M74 118l12 12 26-28"/><g class="ln a-write"><path d="M146 120l22-54 10 4-22 54-12 7z"/></g>',
 };
 
-/** Ilustrația unui pas: poza, dacă există, altfel desenul; bpm dă viteza pendulului la metronom. */
-export function art(name: ArtName, bpm?: number): HTMLElement {
+/** Mișcarea care rămâne peste poză (viewBox pătrat, ca poza): ritmul respirației, scanarea, cercurile, pendulul. */
+const ring3 = (k: number): string =>
+  [34, 62, 92].map((r, j) => `<circle class="ring${j === k ? ' on a-pulse' : j < k ? ' in' : ''}" cx="100" cy="124" r="${r}"/>`).join('') +
+  `<text class="tx-s ov-cap" x="100" y="193" text-anchor="middle">${LABELS[k]}</text>`;
+const OVER: Partial<Record<ArtName, string>> = {
+  breath: '<circle class="ov-ring a-breathe-c" cx="100" cy="112" r="42"/>' +
+    '<text class="tx-s ov-cap" x="100" y="193" text-anchor="middle">cercul crește: inspiri · scade: expiri</text>',
+  scan: '<path class="scanline a-scan-f" d="M22 16h156"/><text class="tx-s ov-cap" x="100" y="193" text-anchor="middle">atenția coboară odată cu linia</text>',
+  'circle-s': ring3(0),
+  'circle-m': ring3(1),
+  'circle-l': ring3(2),
+};
+
+/** Ilustrația unui pas: poza (a pasului sau a desenului), dacă există, altfel desenul; bpm dă viteza pendulului. */
+export function art(name: ArtName, bpm?: number, pic?: string): HTMLElement {
   const el = h('div', {
     class: `g-art art-${name}`,
     style: bpm ? `--beat:${(60 / bpm).toFixed(3)}s` : null,
     html: `<svg viewBox="0 0 200 170" aria-hidden="true">${SVG[name]}</svg>`,
   });
-  if (hasFoto(name)) {
-    const img = h('img', { src: fotoSrc(name), alt: '', decoding: 'async', draggable: 'false' });
-    img.addEventListener('error', () => {
-      el.classList.remove('has-foto');
-      img.remove();
-    });
-    el.classList.add('has-foto');
-    el.prepend(img);
+  const key = pic && hasFoto(pic) ? pic : name;
+  if (!hasFoto(key)) return el;
+  const img = h('img', { src: fotoSrc(key), alt: '', decoding: 'async', draggable: 'false' });
+  const extra: Element[] = [];
+  if (OVERLAY.includes(name)) {
+    const ov = name === 'metro'
+      ? h('div', { class: 'ov ov-badge', html: `<svg viewBox="0 0 200 170" aria-hidden="true">${SVG.metro}</svg>` })
+      : h('div', { class: 'ov', html: `<svg viewBox="0 0 200 200" aria-hidden="true">${OVER[name] ?? ''}</svg>` });
+    extra.push(ov);
   }
+  img.addEventListener('error', () => {
+    el.classList.remove('has-foto');
+    img.remove();
+    for (const x of extra) x.remove();
+  });
+  el.classList.add('has-foto');
+  el.prepend(img, ...extra);
   return el;
 }

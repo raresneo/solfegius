@@ -56,3 +56,11 @@ Instrucțiunile sunt citite cu vocea ElevenLabs „Rareș Pantis povestitor”: 
 18 pași au poză cu Rareș (lista `FOTO` din `src/scena/media.ts`), generată în Higgsfield cu elementul „Rares-(ME)”; sursele sunt în `scripts/foto-surse.json`, iar `scripts/foto.ts` le aduce ca webp de 720 px în `public/foto/`. Respirația, scanarea, punctul, cercurile, metronomul, notițele și partitura rămân desene animate, pentru că arată mișcare și tempo. Dacă o poză nu se încarcă, apare desenul.
 
 Ca să regenerezi: GitHub › Actions › media › Run workflow (opțional „1” ca să refaci toate clipurile), sau schimbi `media/cerere.txt` pe o ramură.
+
+### Explicat pentru începători și unelte în pași (v0.3.4)
+
+Fiecare exercițiu ghidat spune pe ecranul de început „Acest exercițiu te ajută” (3–4 puncte concrete, `helps`), ce antrenezi (`skill`), la ce îți folosește pe scenă (`stage`) și cum știi că a mers (`sign`). Fiecare pas are „De ce” (`why`): ce urmărești în el. Zece pași au o unealtă interactivă (`do`, în `src/scena/ui/gdo.ts`), care măsoară ce cartea doar cere: harta încordării (unde o găsești de obicei), cât de greu a fost calculul în efort față de liber, revenirile la punctul luminos, cele cinci obiecte din cercul mijlociu, cronometrul real față de mimă la numărarea banilor (verdict de ritm), verbele bucăților cu avertizare la cuvinte de stare, cheia de simț din memoria emoțională și ghicitul partenerului. Sesiunile se păstrează pe dispozitiv (`solfegius.scena.ghid`, ultimele 30 pe exercițiu) și apar la final la „Ce ai notat azi”.
+
+Toate desenele au acum poză cu Rareș, în afară de punctul luminos (acolo ecranul întunecat e exercițiul). Peste pozele de respirație, scanare, cercuri și metronom rămâne mișcarea animată. Șase pași au poză proprie (`pic`): privirea pentru „vino lângă mine”, „pleacă”, „iartă-mă”, graba la geantă, bucuria la ușă și nota cântată în efort.
+
+Ce completează cartea și ce urmează în aplicație: [CERCETARE.md](CERCETARE.md).
