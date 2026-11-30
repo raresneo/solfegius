@@ -1,0 +1,102 @@
+/* Vocea: antrenorul de voce adaptiv. Aceleași culori ca restul aplicației: negru, auriu, verde pentru reușită. */
+
+/* Cartonașul de pe Azi */
+.vc-home {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 6px 0 4px; color: var(--ink);
+  background: linear-gradient(135deg, #1b1810, var(--panel)); border: 2px solid rgba(212, 175, 55, 0.35);
+  border-radius: 20px; box-shadow: 0 4px 0 #0a0a0d; transition: transform 0.08s, box-shadow 0.08s;
+}
+.vc-home:active { transform: translateY(4px); box-shadow: 0 0 0 #0a0a0d; }
+.vc-home strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; }
+.vc-home .chev { color: var(--gold); font-size: 1.6rem; }
+.vc-lvl {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+  background: rgba(212, 175, 55, 0.14); color: var(--gold); font-weight: 800; font-size: 1.05rem; border: 2px solid rgba(212, 175, 55, 0.4);
+}
+.vc-lvl.big { width: 60px; height: 60px; font-size: 1.35rem; border-radius: 18px; }
+
+/* Hub */
+.vc-check, .vc-prof, .vc-card, .vc-up {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; margin: 12px 0;
+}
+.vc-check { border-color: rgba(147, 197, 253, 0.45); }
+.vc-check h2 { margin: 4px 0 10px; color: var(--ink); font-size: 1.1rem; }
+.vc-check .eyebrow { color: #93c5fd; }
+.vc-prof-top { display: flex; align-items: center; gap: 14px; }
+.vc-prof-top strong { display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; }
+.vc-prof-top small { display: block; margin-top: 2px; line-height: 1.35; }
+.vc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; }
+.vc-stats span { background: var(--panel2); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.vc-stats b { display: block; color: var(--gold); font-size: 1.05rem; }
+.vc-stats small { color: var(--muted); font-size: 0.74rem; }
+.vc-lv summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+.vc-lv .seg-b { min-width: 44px; }
+.vc-h2 { margin-top: 1.4rem; }
+.vc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.vc-item {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: var(--ink);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+}
+.vc-item strong { font-size: 1rem; }
+.vc-item small { line-height: 1.35; margin-top: 2px; }
+.vc-item.locked { opacity: 0.55; }
+.vc-warn, .vc-tip, .vc-safe {
+  border-radius: 14px; padding: 11px 14px; margin: 10px 0; line-height: 1.45;
+}
+.vc-warn { background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
+.vc-warn b { color: #fff; }
+.vc-tip { background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.35); color: #f1e6c2; }
+.vc-safe { background: rgba(147, 197, 253, 0.07); border: 1px solid rgba(147, 197, 253, 0.3); color: #cfe0f7; }
+.vc-hist p { margin: 6px 0; }
+.vc-sess { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 0.9rem; }
+.vc-sess li { display: flex; justify-content: space-between; padding: 6px 10px; background: var(--panel2); border-radius: 10px; }
+.vc-sess b { color: var(--gold); }
+
+/* Ecranul de exercițiu */
+.vc-why {
+  border-left: 3px solid var(--gold); background: rgba(212, 175, 55, 0.07); padding: 10px 12px; border-radius: 0 12px 12px 0; line-height: 1.45;
+}
+.vc-run { margin: 10px 0; }
+.vc-target { font-weight: 800; color: var(--gold); margin: 10px 0 6px; }
+.vc-status { min-height: 1.4em; font-weight: 600; margin: 8px 0; }
+.vc-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.vc-row .btn { flex: 1 1 140px; }
+.vc-next { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.vc-next .btn { flex: 1 1 140px; }
+
+.vc-chart-wrap { position: relative; border-radius: 16px; overflow: hidden; background: #0b0b0f; border: 2px solid var(--line); }
+.vc-chart { display: block; width: 100%; height: auto; aspect-ratio: 680 / 260; }
+.vc-ax { position: absolute; left: 8px; color: var(--muted); font-weight: 800; font-size: 0.9rem; }
+.vc-ax.hi { top: 6px; }
+.vc-ax.lo { bottom: 6px; }
+
+.vc-card ul { margin: 6px 0 0; padding-left: 1.1rem; display: grid; gap: 5px; line-height: 1.4; }
+.vc-card.ok { border-color: rgba(74, 222, 128, 0.55); }
+.vc-card.bad { border-color: rgba(248, 113, 113, 0.5); }
+.vc-verdict { font-weight: 800; font-size: 1.05rem; margin: 0; }
+.vc-card.ok .vc-verdict { color: var(--ok); }
+.vc-card.bad .vc-verdict { color: var(--bad); }
+
+.vc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.vc-chip {
+  display: inline-flex; flex-direction: column; align-items: center; min-width: 44px; padding: 5px 8px; border-radius: 10px;
+  background: var(--panel2); border: 2px solid var(--line); font-weight: 700; font-size: 0.86rem;
+}
+.vc-chip small { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+.vc-chip.now { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+.vc-chip.ok { border-color: rgba(74, 222, 128, 0.6); color: var(--ok); }
+.vc-chip.bad { border-color: rgba(248, 113, 113, 0.6); color: var(--bad); }
+.vc-chip.miss { opacity: 0.55; }
+
+/* Messa di voce: triunghiul piano, forte, piano și cursorul de timp */
+.vc-mdv { position: relative; height: 64px; margin: 8px 0 10px; }
+.vc-mdv svg { position: absolute; inset: 0 0 16px; width: 100%; height: 48px; }
+.vc-mdv path { fill: rgba(212, 175, 55, 0.12); stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.vc-mdv span { position: absolute; bottom: 0; font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+.vc-mdv .l { left: 0; }
+.vc-mdv .m { left: 50%; transform: translateX(-50%); color: var(--gold); }
+.vc-mdv .r { right: 0; }
+.vc-mdv-cursor { position: absolute; top: 0; bottom: 16px; left: 0; width: 3px; border-radius: 2px; background: #93c5fd; box-shadow: 0 0 10px #93c5fd; }
+
+.vc-up { border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08); }
+.vc-up p { margin: 0 0 10px; }
