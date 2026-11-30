@@ -1,0 +1,208 @@
+// Test cap-coadă pentru Vocea (antrenorul adaptiv), în Chromium headless, cu microfon simulat:
+// un Do⁴ cântat cu vibrato de 5,5 Hz și ±40 de cenți, cu armonice, în buclă.
+// Rulare: npm run build && node tests/e2e/voce.mjs
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const DIST = new URL('../../dist/', import.meta.url).pathname;
+const SHOTS = process.env.SHOTS_DIR ?? 'test-results';
+mkdirSync(SHOTS, { recursive: true });
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
+
+/** WAV mono: voce sintetică pe Do⁴ cu vibrato (frecvența modulată, faza integrată), plus două armonice. */
+function sungWav(seconds = 30, sr = 48000, f0 = 261.63, rate = 5.5, cents = 40) {
+  const n = seconds * sr;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(sr, 24);
+  buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    ph += (2 * Math.PI * f0 * 2 ** ((cents * Math.sin(2 * Math.PI * rate * t)) / 1200)) / sr;
+    const v = 0.35 * Math.sin(ph) + 0.14 * Math.sin(2 * ph) + 0.05 * Math.sin(3 * ph);
+    buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+  }
+  return buf;
+}
+
+const server = createServer((req, res) => {
+  let p = decodeURIComponent((req.url ?? '/').split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = join(DIST, p);
+  if (!existsSync(f)) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' });
+  res.end(readFileSync(f));
+}).listen(0);
+const base = `http://127.0.0.1:${server.address().port}/`;
+const wavPath = join(tmpdir(), 'solfegius-do4-vibrato.wav');
+writeFileSync(wavPath, sungWav());
+
+const browser = await chromium.launch({
+  args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wavPath}`, '--autoplay-policy=no-user-gesture-required'],
+});
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone'] });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error' && !/\/(voce|foto)\//.test(m.location()?.url ?? '')) errors.push(m.text()); });
+const results = [];
+const step = async (name, fn) => {
+  try { await fn(); results.push(`✔ ${name}`); } catch (e) { results.push(`✘ ${name}: ${e.message.split('\n')[0]}`); }
+};
+const KEY = 'solfegius.voce.v1';
+/** Profil cu zona de lucru pe Do⁴, ca toate țintele să cadă pe nota microfonului simulat. */
+const seedProfile = (extra = {}) => page.evaluate(([k, x]) => {
+  const d = new Date();
+  const day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  localStorage.setItem(k, JSON.stringify({ v: 1, level: 1, placed: true, tol: 50, streak: 0, range: { low: 55, high: 67, workLow: 60, workHigh: 60, at: Date.now() }, vib: [], sessions: [], check: { day, health: 'bine' }, load: { day, sec: 0 }, ...x }));
+}, [KEY, extra]);
+
+await step('azi: cardul Vocii și tab-ul Voce', async () => {
+  await page.goto(base);
+  await page.getByText('Vocea · antrenor adaptiv').waitFor();
+  await page.locator('.vc-home').waitFor();
+  if (!/Află-ți nivelul vocal/.test((await page.locator('.vc-home').textContent()) ?? '')) throw new Error('cardul nu propune testul de plasare');
+  if (!(await page.locator('.tabbar a[data-tab="voce"]').count())) throw new Error('lipsește tab-ul Voce');
+});
+
+await step('hub: întrebarea despre voce, profilul V1, testul de plasare, exercițiile de azi', async () => {
+  await page.goto(base + '#/voce');
+  await page.getByText('Cum îți simți vocea azi?').waitFor();
+  if (!(await page.locator('.tabbar a[data-tab="voce"].active').count())) throw new Error('tab-ul Voce nu e activ');
+  await page.getByText('🙂 Bine').click();
+  await page.locator('.vc-prof').waitFor();
+  if (await page.locator('.vc-check').count()) throw new Error('întrebarea a rămas după răspuns');
+  await page.getByText('🎯 Test de plasare (~4 min)').waitFor();
+  const items = await page.locator('.vc-item').count();
+  if (items !== 5) throw new Error(`${items} exerciții, nu 5 (ambitus, notă, vocaliză, messa, agilitate)`);
+  if ((await page.locator('.vc-item.locked').count()) !== 2) throw new Error('messa și agilitatea nu sunt marcate pentru V5+ și V6+');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${SHOTS}/v01-hub.png` });
+});
+
+await step('răgușeala oprește exercițiile și trimite la respirație', async () => {
+  await page.evaluate((k) => localStorage.removeItem(k), KEY);
+  await page.reload();
+  await page.getByText('😣 Răgușită sau doare').click();
+  await page.getByText('Azi lași vocea să se odihnească.').waitFor();
+  await page.goto(base + '#/voce/nota');
+  await page.getByText('Azi lași vocea să se odihnească.').waitFor();
+  if (await page.getByText('🎙 Cânt').count()) throw new Error('exercițiul pornește cu vocea răgușită');
+});
+
+await step('nota ținută: Do⁴ cu vibrato e reușit, vibrato-ul se măsoară la ~5,5 Hz, mod concentrat', async () => {
+  await page.goto(base);
+  await seedProfile();
+  await page.goto(base + '#/voce/nota');
+  if (await page.locator('.tabbar').isVisible()) throw new Error('bara de jos e vizibilă în exercițiu');
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-status', { hasText: 'Ține nota' }).waitFor({ timeout: 6000 });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${SHOTS}/v02-nota-live.png` });
+  await page.locator('.vc-card').waitFor({ timeout: 8000 });
+  const card = (await page.locator('.vc-card').textContent()) ?? '';
+  if (!/Notă reușită/.test(card)) throw new Error(`nota nu e reușită: ${card.slice(0, 160)}`);
+  const m = card.match(/Vibrato: (\d+\.\d) oscilații pe secundă, ±(\d+) cenți/);
+  if (!m) throw new Error(`vibrato nemăsurat: ${card.slice(0, 200)}`);
+  if (Math.abs(Number(m[1]) - 5.5) > 0.6) throw new Error(`rata ${m[1]}`);
+  if (Number(m[2]) < 20 || Number(m[2]) > 60) throw new Error(`amplitudinea ±${m[2]}`);
+  await page.screenshot({ path: `${SHOTS}/v03-nota-rezultat.png` });
+  for (let i = 0; i < 2; i++) {
+    await page.getByText('Nota următoare ›').click();
+    await page.getByText('🎙 Cânt').click();
+    await page.locator('.vc-card').waitFor({ timeout: 8000 });
+  }
+  await page.getByText('Vezi rezumatul ›').click();
+  await page.getByText('3 din 3 note reușite.').waitFor();
+  if (!(await page.getByText('Toleranța s-a strâns la ±40 cenți.').count())) throw new Error('toleranța nu s-a strâns după 3 reușite');
+});
+
+await step('vocaliza: Do, pas în sus, Do pe metronom; Do-urile trec, nota de sus cântată ca Do nu', async () => {
+  await page.goto(base);
+  await seedProfile();
+  await page.goto(base + '#/voce/vocaliza');
+  const chips = await page.locator('.vc-chip').count();
+  if (chips !== 3) throw new Error(`${chips} note în vocaliză`);
+  await page.getByText('🎙 Cânt').click();
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${SHOTS}/v04-vocaliza.png` });
+  await page.locator('.vc-status', { hasText: 'note în toleranță' }).waitFor({ timeout: 12000 });
+  const cls = await page.locator('.vc-chip').evaluateAll((els) => els.map((e) => e.className));
+  if (!/ok/.test(cls[0]) || !/bad/.test(cls[1]) || !/ok/.test(cls[2])) throw new Error(`note: ${cls.join(' | ')}`);
+  if (!/altă notă/.test((await page.locator('.vc-status').textContent()) ?? '')) throw new Error('nota greșită nu e numită „altă notă”');
+  await page.screenshot({ path: `${SHOTS}/v05-vocaliza-rezultat.png` });
+});
+
+await step('messa di voce: volum constant dă „crescendo mic”, intonația rămâne pe loc', async () => {
+  await page.goto(base);
+  await seedProfile({ level: 5, tol: 20 });
+  await page.goto(base + '#/voce/messa');
+  await page.locator('.vc-mdv').waitFor();
+  await page.getByText('🎙 Cânt').click();
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${SHOTS}/v06-messa.png` });
+  await page.locator('.vc-card', { hasText: 'Crescendo' }).waitFor({ timeout: 12000 });
+  const card = (await page.locator('.vc-card').first().textContent()) ?? '';
+  if (!/Crescendo mic/.test(card)) throw new Error(card.slice(0, 160));
+  if (!/Intonația a rămas pe loc/.test(card)) throw new Error(card.slice(0, 240));
+});
+
+await step('ambitusul: pornește de la nota ta, te oprești când vrei, zona de lucru fără clasificare de voce', async () => {
+  await page.goto(base);
+  await seedProfile({ range: null });
+  await page.goto(base + '#/voce/ambitus');
+  await page.getByText('🎙 Încep').click();
+  await page.locator('.vc-target', { hasText: 'Urcăm' }).waitFor({ timeout: 8000 });
+  await page.screenshot({ path: `${SHOTS}/v07-ambitus.png` });
+  await page.getByText('✋ Mă opresc aici').click();
+  await page.locator('.vc-target', { hasText: 'Coborâm' }).waitFor({ timeout: 4000 });
+  await page.getByText('✋ Mă opresc aici').click();
+  await page.getByText('Ambitusul de azi').waitFor({ timeout: 6000 });
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  if (prof.range?.low !== 60 || prof.range?.high !== 60) throw new Error(`ambitus ${JSON.stringify(prof.range)}`);
+});
+
+await step('testul de plasare: trei note, apoi scara; scara cântată pe o singură notă plafonează nivelul', async () => {
+  await page.goto(base);
+  await seedProfile({ placed: false });
+  await page.goto(base + '#/voce/plasare');
+  await page.getByText('Pasul 1 din 2: trei note ținute').waitFor();
+  for (let i = 0; i < 3; i++) {
+    await page.getByText('🎙 Cânt').click();
+    await page.locator('.vc-card').waitFor({ timeout: 8000 });
+    await page.getByText(i < 2 ? 'Nota următoare ›' : 'Vezi rezumatul ›').click();
+  }
+  await page.getByText('Pasul 2 din 2: scara').waitFor();
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-status', { hasText: 'note în toleranță' }).waitFor({ timeout: 20000 });
+  await page.getByText('Vezi rezumatul ›').click();
+  await page.locator('.vc-verdict', { hasText: 'Pornești la V' }).waitFor({ timeout: 5000 });
+  const v = (await page.locator('.vc-verdict').first().textContent()) ?? '';
+  const lvl = Number(v.match(/V(\d)/)?.[1]);
+  if (!(lvl >= 1 && lvl <= 2)) throw new Error(`nivel propus ${v}`);
+  const card = (await page.locator('.vc-card').first().textContent()) ?? '';
+  if (!/Vibrato prezent/.test(card)) throw new Error('vibrato-ul nu a fost recunoscut la plasare');
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  if (!prof.placed || prof.level !== lvl) throw new Error(`profil ${prof.placed} ${prof.level}`);
+  await page.screenshot({ path: `${SHOTS}/v09-plasare.png` });
+});
+
+await step('istoricul și minutele de azi apar în hub', async () => {
+  await page.goto(base + '#/voce');
+  await page.locator('.vc-hist').waitFor();
+  const n = await page.locator('.vc-sess li').count();
+  if (n < 1) throw new Error('istoric gol');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/v08-hub-istoric.png`, fullPage: true });
+});
+
+await browser.close();
+server.close();
+console.log(results.join('\n'));
+if (errors.length) console.log('ERORI ÎN CONSOLĂ:\n' + errors.join('\n'));
+const failed = results.some((r) => r.startsWith('✘')) || errors.length > 0;
+process.exit(failed ? 1 : 0);

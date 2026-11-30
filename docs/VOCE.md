@@ -1,0 +1,51 @@
+# Vocea · antrenorul de voce adaptiv (v0.4.0)
+
+Tab-ul **Voce** (`#/voce`) e un antrenor de intonație și control vocal care se mulează pe nivelul tău, de la primul „a” ținut până la nivel de conservator. Totul rulează pe telefon, cu microfonul; nimic nu pleacă de pe dispozitiv (profilul stă în `localStorage`, cheia `solfegius.voce.v1`).
+
+## Pe scurt
+
+- **Test de plasare (~4 min)**: trei note ținute la ±50 de cenți, apoi o scară de cinci sunete la 72 de bătăi pe minut și ±25. Din abaterea tipică, din scară și din vibrato propune un nivel între V1 și V6. V7 și V8 le alegi tu sau cu profesorul.
+- **8 niveluri** (V1 Nota potrivită … V8 Nivel de conservator). Fiecare are toleranța de pornire, cât ții nota, tempo-ul, câte note pe bătaie, tiparele vocalizelor și ce exerciții se deschid: messa di voce de la V5, agilitatea de la V6.
+- **Toleranța se strânge singură**: trei reușite la rând o strâng cu o treaptă (50, 40, 35, 30, 25, 20, 15, 12, 10 cenți), o greșeală o lărgește. Așa rămâi în zona în care reușești cam 80% din încercări. Nu strânge sub pragul nivelului următor; când îl atingi, aplicația îți propune să urci.
+- **Zona de lucru** vine din ambitusul stabil de azi (un ton deasupra notei celei mai joase, un ton și jumătate sub cea mai înaltă). Nu e o clasificare de voce: fachul îl stabilește profesorul, după timbru și passaggio.
+
+## Exercițiile
+
+| Exercițiu | Ce măsoară | Ce îți spune |
+|---|---|---|
+| Nota ținută | centrul notei (mediana), timpul în toleranță, alunecarea (cenți pe secundă), atacul (de jos, de sus, cât durează până intri pe notă), vibrato-ul (rată și amplitudine) | „Centrul +8 cenți, în toleranță”, „cobori 12 cenți pe secundă, spre final mai mult aer”, „atacul vine de jos” |
+| Vocaliza | fiecare notă pe mijlocul ei (fără primul sfert, tranziția, și fără ultimele 10%), pe metronom, urcând pe semiton | note verzi și roșii, cele mai departe numite; peste un semiton scrie „altă notă” |
+| Messa di voce | volumul relativ (dB față de început), unde vine vârful, dacă intonația se mută în forte | „crescendo clar +9 dB”, „în forte ai urcat 20 de cenți: crește doar volumul” |
+| Agilitate | aceleași note judecate pe mijloc, la tempo mai mare și două sau patru note pe bătaie | ca la vocaliză |
+| Ambitusul | nota de vorbire, apoi semiton cu semiton în sus și în jos; contează nota ținută curat o secundă | ambitusul stabil de azi și zona de lucru |
+
+**Vibrato-ul nu e o greșeală.** Nota se judecă pe centrul ei netezit (fereastră de 0,4 s), nu cadru cu cadru. Vibrato-ul se măsoară separat și se compară cu al tău de obicei, nu cu o normă. Pentru orientare: la cântăreții lirici profesioniști rata e în jur de 5,5–6,5 oscilații pe secundă, iar amplitudinea în medie în jur de ±70 de cenți, cu variații mari de la un cântăreț la altul.
+
+**Octava nu contează** la nota ținută și la vocalize: o voce bărbătească pe Do³ e corectă pentru un Do⁴. Ambitusul folosește înălțimea reală.
+
+## Siguranța vocii
+
+- Înainte de primul exercițiu al zilei: „Cum îți simți vocea azi?” Cu **răgușeală sau durere** exercițiile se blochează și primești respirația de scenă; dacă răgușeala ține mai mult de două săptămâni sau apare brusc, mergi la ORL sau foniatru. Cu **voce obosită**: 5 minute, zona comodă, fără forte.
+- Minutele cu microfonul se numără pe zi; la 10 minute primești pauză de 3–5 minute.
+- Ambitusul nu forțează extremele: te oprești oricând cu „Mă opresc aici”.
+
+## Unde e codul
+
+- `src/voce/analysis.ts`: logică pură, testată în node: cadre, centru, alunecare, atac, vibrato, messa, niveluri, adaptare, plasare, vocalize, zona de lucru, nume de note.
+- `src/voce/store.ts`: profilul vocal (nivel, toleranță, ambitus, istoric, starea vocii, minutele pe zi).
+- `src/voce/live.ts`: microfonul (aceeași detecție de înălțime ca restul aplicației) și graficul live cu banda de toleranță.
+- `src/voce/run.ts`: exercițiile ca bucăți refolosibile (notă, vocaliză, messa, ambitus).
+- `src/voce/index.ts`: hub-ul, profilul, istoricul și ecranele.
+- `public/voce.css`: stilurile.
+- Teste: `tests/voce-trainer.test.ts` (15 teste pe date sintetice: vibrato 5,5 Hz ±45 recunoscut și acceptat la ±20, alunecare −10 c/s, atac de jos, notă falsă, messa, adaptare, plasare) și `tests/e2e/voce.mjs` (Chromium cu microfon simulat: un Do⁴ cu vibrato de 5,5 Hz și ±40 de cenți, cu armonice; 9 pași, de la hub la testul de plasare).
+
+## Surse
+
+- Levitt, H. (1971). Transformed up-down methods in psychoacoustics. *JASA* 49, 467–477. Regula „3 jos / 1 sus” converge spre ~79% reușite.
+- Leek, M. R. (2001). Adaptive procedures in psychophysical research. *Perception & Psychophysics* 63(8), 1279–1292.
+- Prame, E. (1994). Measurements of the vibrato rate of ten singers. *JASA* 96(4), 1979–1984.
+- Prame, E. (1997). Vibrato extent and intonation in professional Western lyric singing. *JASA* 102(1), 616–621.
+
+## Urmează
+
+Antrenorul de auz pe același model: plasare, niveluri de la treptele gamei până la atonal, toate tonalitățile și cheile, do fix sau do mobil, repetiție spațiată pe tipul de greșeală.

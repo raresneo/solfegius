@@ -19,6 +19,7 @@ import { runQuiz } from './ui/exercises/quiz.ts';
 import { runCards } from './ui/exercises/cards.ts';
 import { runDictation } from './ui/exercises/dictation.ts';
 import { clearScena, renderScena, scenaFocus, scenaHomeCard, scenaStats } from './scena/index.ts';
+import { renderVoce, voceFocus, voceHomeCard } from './voce/index.ts';
 
 const state = load();
 const app = document.getElementById('app') as HTMLElement;
@@ -131,6 +132,8 @@ function viewHome(): void {
     ),
     h('div', { class: 'sec-head' }, h('h2', {}, 'Antrenează o abilitate'), h('a', { href: '#/parcurs', class: 'link' }, 'Parcursul ›')),
     h('div', { class: 'skills' }, SKILLS.map((sk, i) => skillCard(sk, i))),
+    h('div', { class: 'sec-head' }, h('h2', {}, 'Vocea · antrenor adaptiv'), h('a', { href: '#/voce', class: 'link' }, 'Vocea ›')),
+    voceHomeCard(),
     h('div', { class: 'sec-head' }, h('h2', {}, 'Scena · artistul liric'), h('a', { href: '#/scena', class: 'link' }, 'Scena ›')),
     scenaHomeCard(state),
   );
@@ -424,6 +427,7 @@ function viewProgress(): void {
 const TABS: { id: string; href: string; label: string; icon: IconName }[] = [
   { id: 'azi', href: '#/', label: 'Azi', icon: 'play' },
   { id: 'parcurs', href: '#/parcurs', label: 'Parcurs', icon: 'route' },
+  { id: 'voce', href: '#/voce', label: 'Voce', icon: 'mic' },
   { id: 'scena', href: '#/scena', label: 'Scenă', icon: 'mask' },
   { id: 'progres', href: '#/progres', label: 'Progres', icon: 'bars' },
 ];
@@ -437,6 +441,7 @@ document.body.append(tabbar);
 function tabFor(parts: string[]): string {
   const section = parts[0];
   if (section === 'scena') return scenaFocus(parts.slice(1)) ? '' : 'scena';
+  if (section === 'voce') return voceFocus(parts.slice(1)) ? '' : 'voce';
   if (section === 'parcurs' || section === 'lectie') return 'parcurs';
   if (section === 'progres') return 'progres';
   if (section === 'ex' || section === 'antrenament') return '';
@@ -450,6 +455,10 @@ function render(parts: string[]): void {
   if (parts[0] === 'progres') return viewProgress();
   if (parts[0] === 'parcurs') return viewPath();
   if (parts[0] === 'abilitate' && parts[1]) return viewSkill(parts[1]);
+  if (parts[0] === 'voce') {
+    cleanup = renderVoce({ app, state, save: () => save(state) }, parts.slice(1));
+    return;
+  }
   if (parts[0] === 'scena') {
     cleanup = renderScena({ app, state, save: () => save(state), resultPanel }, parts.slice(1));
     return;
