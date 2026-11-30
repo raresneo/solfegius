@@ -3,9 +3,10 @@
 // ritmul real față de cel fără obiect, verbele bucăților, cheile de simț și ghicitul partenerului.
 import { h } from '../../ui/dom.ts';
 import type { DoKind } from '../guided.ts';
-import { paceVerdict, stateWord, topParts } from '../gcheck.ts';
+import { LADDER, cue, nextReview, paceVerdict, quizOrder, stateWord, suggestStep, topParts, tracVerdict, verses } from '../gcheck.ts';
 import { haptic, replay, toast } from './fx.ts';
-import { cls, fmt } from './kit.ts';
+import { cls, fmt, startRecording } from './kit.ts';
+import type { Recording } from './kit.ts';
 import { seg } from './modes.ts';
 
 const KEY = 'solfegius.scena.ghid';
@@ -30,6 +31,8 @@ export const history = (gid: string): GLog[] => load()[gid] ?? [];
 /** Ce măsori în sesiunea de acum; se salvează la final, la „Vezi rezultatul”. */
 export class Session {
   data: Partial<Record<DoKind, unknown>> = {};
+  /** înregistrările din sesiune (doar în memorie, nu se salvează) */
+  takes: Partial<Record<DoKind, string>> = {};
   constructor(readonly gid: string) {}
   commit(): void {
     if (!Object.keys(this.data).length) return;
@@ -206,6 +209,8 @@ export function doTool(kind: DoKind, ses: Session): DoTool {
     });
     if (tally.length) note.textContent = `Până acum partenerul a ghicit de ${tally.filter(Boolean).length} din ${tally.length} ori.`;
     box.append(title('Ce a ghicit partenerul pentru primul gând?'), pick, note);
+  } else {
+    stop = research(kind, ses, box, note, title);
   }
   return { el: box, stop: () => stop() };
 }
@@ -230,5 +235,297 @@ export function summary(ses: Session): string[] {
   const key = d.key as { sense?: string; text?: string } | undefined;
   if (key?.text) out.push(`Cheia ta: ${key.text}${key.sense ? ` (${key.sense.toLowerCase()})` : ''}.`);
   if (typeof d.guess === 'boolean') out.push(d.guess ? 'Partenerul a ghicit primul gând ✓' : 'Partenerul nu a ghicit primul gând încă.');
+  if (typeof d.ladder === 'number') out.push(`Treapta: ${(d.ladder as number) + 1}. ${LADDER[d.ladder as number]}.`);
+  if (typeof d['trac-before'] === 'number' && typeof d['trac-after'] === 'number') {
+    out.push(`Tracul: ${d['trac-before']} → ${d['trac-after']}. ${tracVerdict(d['trac-before'] as number, d['trac-after'] as number)}`);
+  }
+  if (typeof d.pacer === 'number' && d.pacer > 0) out.push(`Respirații lente: ${d.pacer}.`);
+  const marks = d.marks as number[] | undefined;
+  if (marks?.length) out.push(`Schimbări în muzică: ${marks.length}.`);
+  const th = (d.thoughts as string[] | undefined)?.filter((x) => x.trim());
+  if (th?.length) out.push(`Gândurile personajului: ${th.join(' · ')}.`);
+  if (d.compare) out.push(d.compare === 'rec-2' ? 'Ai ales al doilea cerc ✓' : 'Ai ales alt cerc decât al doilea: mai ascultă o dată.');
+  const q = d['lib-quiz'] as { ok: number; n: number } | undefined;
+  if (q) out.push(`Libret: ${q.ok} din ${q.n} versuri din memorie.`);
+  const f = d.fear as { fear?: string; real?: string } | undefined;
+  if (f?.fear) out.push(`Te temeai: ${f.fear}${f.real ? `. Realist: ${f.real}` : ''}.`);
+  const df = (d.diffs as string[] | undefined)?.filter((x) => x.trim());
+  if (df?.length) out.push(`Ale personajului: ${df.join(' · ')}.`);
   return out;
+}
+
+// ---------- Uneltele exercițiilor din cercetare ----------
+
+const LIB = 'solfegius.scena.libret';
+interface LibStore {
+  text: string;
+  /** recapitulările reușite (ms) */
+  reviews: number[];
+}
+export const loadLib = (): LibStore => {
+  try {
+    return { text: '', reviews: [], ...(JSON.parse(localStorage.getItem(LIB) ?? '{}') as Partial<LibStore>) };
+  } catch {
+    return { text: '', reviews: [] };
+  }
+};
+const saveLib = (l: LibStore): void => {
+  try {
+    localStorage.setItem(LIB, JSON.stringify(l));
+  } catch {
+    /* plin */
+  }
+};
+const dayName = (at: number): string => new Date(at).toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+const CIRCLES: Partial<Record<DoKind, string>> = { 'rec-1': 'Primul cerc', 'rec-2': 'Al doilea cerc', 'rec-3': 'Al treilea cerc' };
+
+function research(kind: DoKind, ses: Session, box: HTMLElement, note: HTMLElement, title: (t: string) => HTMLElement): () => void {
+  const d = ses.data;
+  let stop = (): void => undefined;
+
+  if (kind === 'trac-before' || kind === 'trac-after') {
+    const after = kind === 'trac-after';
+    const cur = typeof d[kind] === 'number' ? (d[kind] as number) : -1;
+    const pick = seg(Array.from({ length: 11 }, (_, i) => String(i)), cur, (i) => {
+      d[kind] = i;
+      haptic(10);
+      const b = d['trac-before'];
+      if (after && typeof b === 'number') {
+        note.textContent = `Înainte ${b}, acum ${i}. ${tracVerdict(b, i)}`;
+        replay(note, 'pop');
+      }
+    });
+    pick.classList.add('g-scale');
+    if (!after) {
+      const last = past<number>(ses.gid, 'trac-after').at(-1);
+      note.textContent = last !== undefined ? `Data trecută ai terminat la ${last}.` : '0 = liniștit complet, 10 = cel mai mare trac pe care l-ai avut.';
+    }
+    box.append(title(after ? 'Tracul acum, de la 0 la 10:' : 'Tracul de acum, de la 0 la 10:'), pick, note);
+  } else if (kind === 'pacer') {
+    const IN = 4;
+    const OUT = 6;
+    const ball = h('div', { class: 'g-pacer-ball' });
+    const word = h('b', { class: 'g-pacer-word' }, 'inspiră');
+    const count = h('small', { class: 'g-do-note' }, '0 respirații');
+    const t0 = performance.now();
+    let phase = '';
+    let n = 0;
+    const iv = window.setInterval(() => {
+      const t = ((performance.now() - t0) / 1000) % (IN + OUT);
+      const now = t < IN ? 'in' : 'out';
+      const scale = now === 'in' ? 0.55 + 0.45 * (t / IN) : 1 - 0.45 * ((t - IN) / OUT);
+      ball.style.transform = `scale(${scale.toFixed(3)})`;
+      if (now !== phase) {
+        if (phase === 'out') {
+          n++;
+          d.pacer = n;
+          count.textContent = `${n} ${n === 1 ? 'respirație' : 'respirații'}`;
+        }
+        phase = now;
+        word.textContent = now === 'in' ? 'inspiră' : 'expiră';
+        haptic(now === 'in' ? 25 : [10, 40, 10]);
+      }
+    }, 50);
+    stop = () => clearInterval(iv);
+    box.append(title('Respiră cu cercul: 4 secunde intră, 6 ies'), h('div', { class: 'g-pacer' }, ball, word), count);
+  } else if (kind === 'marks') {
+    const marks: number[] = (d.marks as number[] | undefined) ?? [];
+    let t0 = 0;
+    const list = h('p', { class: 'g-do-note' });
+    const paint = () => { list.textContent = marks.length ? `Schimbări la: ${marks.map(fmt).join(' · ')}` : 'Pornește când pornești muzica.'; };
+    const tap = h('button', { class: 'btn big g-tap', disabled: true, onclick: () => {
+      marks.push(Math.round((performance.now() - t0) / 1000));
+      d.marks = [...marks];
+      paint();
+      haptic(12);
+      replay(list, 'pop');
+    } }, '✦ Aici se schimbă');
+    const go = h('button', { class: 'btn', onclick: () => {
+      if (!t0) {
+        t0 = performance.now();
+        marks.length = 0;
+        d.marks = [];
+        tap.disabled = false;
+        go.textContent = '■ Gata';
+        paint();
+        return;
+      }
+      t0 = 0;
+      tap.disabled = true;
+      go.textContent = '↻ Ascultă din nou';
+    } }, '▶ Pornesc muzica');
+    paint();
+    box.append(title('Marchează schimbările din muzică:'), h('div', { class: 'g-row2' }, go, tap), list);
+  } else if (kind === 'thoughts') {
+    const n = Math.max(2, Math.min(6, (d.marks as number[] | undefined)?.length ?? 3));
+    const marks = (d.marks as number[] | undefined) ?? [];
+    const vals: string[] = (d.thoughts as string[] | undefined) ?? [];
+    const rows = Array.from({ length: n }, (_, k) => {
+      const input = h('input', { class: 'g-input', placeholder: k === 0 ? 'de exemplu: nu mai pot tăcea' : 'eu…', value: vals[k] ?? '' });
+      input.addEventListener('input', () => {
+        vals[k] = input.value;
+        d.thoughts = [...vals];
+      });
+      return h('label', { class: 'g-field' }, h('span', {}, marks[k] !== undefined ? `Schimbarea ${k + 1} (${fmt(marks[k])})` : `Schimbarea ${k + 1}`), input);
+    });
+    box.append(title('Ce gândește personajul la fiecare schimbare:'), ...rows);
+  } else if (kind === 'rec-1' || kind === 'rec-2' || kind === 'rec-3') {
+    let rec: Recording | null = null;
+    const player = h('audio', { controls: true, class: 'g-audio' });
+    if (ses.takes[kind]) player.src = ses.takes[kind] as string;
+    player.hidden = !ses.takes[kind];
+    const btn = h('button', { class: 'btn big g-tap', onclick: async () => {
+      if (rec) {
+        const r = rec;
+        rec = null;
+        const take = await r.stop();
+        if (take.url) {
+          ses.takes[kind] = take.url;
+          player.src = take.url;
+          player.hidden = false;
+        }
+        d[kind] = Math.round(take.stats.duration * 10) / 10;
+        btn.textContent = '● Înregistrează din nou';
+        btn.classList.remove('primary');
+        note.textContent = `Gata: ${fmt(Math.round(take.stats.duration))}.`;
+        haptic(20);
+        return;
+      }
+      try {
+        rec = await startRecording(CIRCLES[kind] ?? kind, () => undefined);
+        btn.textContent = '■ Oprește';
+        btn.classList.add('primary');
+        note.textContent = 'Înregistrez…';
+      } catch (e) {
+        note.textContent = `Nu pot porni microfonul: ${(e as Error).message}. Poți face pasul și fără înregistrare.`;
+      }
+    } }, '● Înregistrează');
+    stop = () => {
+      rec?.cancel();
+      rec = null;
+    };
+    box.append(title(`${CIRCLES[kind]}: înregistrează fraza`), btn, player, note);
+  } else if (kind === 'compare') {
+    const order: DoKind[] = ['rec-1', 'rec-3', 'rec-2'];
+    const players = order.map((k) => {
+      const url = ses.takes[k];
+      return h('div', { class: 'g-field' }, h('span', {}, CIRCLES[k] ?? k),
+        url ? h('audio', { controls: true, class: 'g-audio', src: url }) : h('small', { class: 'muted' }, 'fără înregistrare'));
+    });
+    const pick = seg(order.map((k) => CIRCLES[k] ?? k), -1, (i) => {
+      d.compare = order[i];
+      note.textContent = order[i] === 'rec-2'
+        ? 'Exact. În al doilea cerc fraza are o țintă și o așteptare. De aceea o crezi.'
+        : order[i] === 'rec-1'
+          ? 'Primul cerc poate suna sincer, dar sala nu e invitată. Ascultă încă o dată al doilea cerc.'
+          : 'Al treilea cerc sună sigur pe el, dar nu vorbește cu nimeni. Ascultă încă o dată al doilea cerc.';
+      replay(note, 'pop');
+    });
+    box.append(title('Ascultă și alege varianta pe care ai crede-o:'), ...players, pick, note);
+  } else if (kind === 'lib-text') {
+    const lib = loadLib();
+    const area = h('textarea', { class: 'g-input g-area', rows: 8, placeholder: 'un vers pe rând…' });
+    area.value = lib.text;
+    const info = h('p', { class: 'g-do-note small' });
+    const paint = () => { info.textContent = `${verses(area.value).length} versuri salvate.`; };
+    area.addEventListener('input', () => {
+      saveLib({ ...loadLib(), text: area.value });
+      d['lib-text'] = verses(area.value).length;
+      paint();
+    });
+    paint();
+    box.append(title('Textul ariei, câte un vers pe rând:'), area, info);
+  } else if (kind === 'lib-quiz') {
+    const vs = verses(loadLib().text);
+    if (vs.length < 2) {
+      box.append(title('Ecran negru'), h('p', { class: 'g-do-note' }, 'Scrie întâi cel puțin două versuri la primul pas.'));
+      return stop;
+    }
+    const order = quizOrder(vs.length, 5);
+    let k = 0;
+    let ok = 0;
+    const screen = h('div', { class: 'g-black' });
+    const reveal = h('button', { class: 'btn big g-tap' }, 'Arată versul');
+    const yes = h('button', { class: 'btn primary', hidden: true }, '✓ Am știut');
+    const no = h('button', { class: 'btn', hidden: true }, 'Nu încă');
+    const ask = () => {
+      screen.textContent = cue(vs[order[k]]);
+      screen.classList.remove('shown');
+      reveal.hidden = false;
+      yes.hidden = true;
+      no.hidden = true;
+      note.textContent = `Versul ${k + 1} din ${order.length}. Spune-l întreg, cu voce tare, apoi verifică.`;
+    };
+    const answer = (good: boolean) => {
+      if (good) ok++;
+      k++;
+      d['lib-quiz'] = { ok, n: k };
+      haptic(good ? 15 : 30);
+      if (k < order.length) return ask();
+      screen.textContent = `${ok} din ${order.length}`;
+      reveal.hidden = true;
+      yes.hidden = true;
+      no.hidden = true;
+      const pass = ok / order.length >= 0.6;
+      if (pass) {
+        const lib = loadLib();
+        saveLib({ ...lib, reviews: [...lib.reviews, Date.now()] });
+      }
+      note.textContent = pass ? 'Recapitulare reușită ✓ Am programat-o pe următoarea.' : 'Încă nu. Recitește versurile greșite o dată și reia mâine.';
+      replay(screen, 'pop');
+    };
+    reveal.addEventListener('click', () => {
+      screen.textContent = vs[order[k]];
+      screen.classList.add('shown');
+      reveal.hidden = true;
+      yes.hidden = false;
+      no.hidden = false;
+    });
+    yes.addEventListener('click', () => answer(true));
+    no.addEventListener('click', () => answer(false));
+    ask();
+    box.append(title('Ecran negru: doar începutul versului'), screen, reveal, h('div', { class: 'g-row2' }, no, yes), note);
+  } else if (kind === 'lib-plan') {
+    const lib = loadLib();
+    const nx = nextReview(lib.reviews);
+    box.append(title('Când revii'), nx
+      ? h('p', {}, `Recapitulări reușite: ${nx.n}. Următoarea: ${dayName(nx.at)} (peste ${nx.days} ${nx.days === 1 ? 'zi' : 'zile'}).`)
+      : h('p', {}, 'Încă nu ai o recapitulare reușită. Reia ecranul negru mâine.'));
+    box.append(h('p', { class: 'g-do-note small' }, 'Ritmul: azi, apoi după 1, 3, 7, 14 și 30 de zile. Dacă ratezi o zi, reiei de unde ai rămas.'));
+  } else if (kind === 'ladder') {
+    const hist = history(ses.gid).map((l) => ({ step: l.data.ladder as number, after: l.data['trac-after'] as number | undefined }))
+      .filter((x) => typeof x.step === 'number');
+    const sug = typeof d.ladder === 'number' ? (d.ladder as number) : suggestStep(hist);
+    d.ladder = sug;
+    const done = new Set(hist.filter((x) => x.after !== undefined && x.after <= 4).map((x) => x.step));
+    const pick = seg(LADDER.map((t, i) => `${i + 1}. ${t}${done.has(i) ? ' ✓' : ''}`), sug, (i) => {
+      d.ladder = i;
+      haptic(10);
+    });
+    pick.classList.add('g-ladder');
+    note.textContent = hist.length ? `Îți propun treapta ${sug + 1}. Urci când tracul de după e cel mult 4, de două ori la rând.` : 'Începe cu prima treaptă, chiar dacă pare ușoară.';
+    box.append(title('Treapta de azi:'), pick, note);
+  } else if (kind === 'fear') {
+    const v = (d.fear as { fear?: string; real?: string } | undefined) ?? {};
+    const a = h('input', { class: 'g-input', placeholder: 'de exemplu: dacă mi se rupe vocea, toți râd', value: v.fear ?? '' });
+    const b = h('input', { class: 'g-input', placeholder: 'de exemplu: mă opresc o secundă și continui', value: v.real ?? '' });
+    const upd = () => { d.fear = { fear: a.value, real: b.value }; };
+    a.addEventListener('input', upd);
+    b.addEventListener('input', upd);
+    box.append(title('Gândul care sperie și varianta realistă:'),
+      h('label', { class: 'g-field' }, h('span', {}, 'Mă tem că…'), a),
+      h('label', { class: 'g-field' }, h('span', {}, 'Realist, s-ar întâmpla…'), b));
+  } else if (kind === 'diffs') {
+    const vals: string[] = (d.diffs as string[] | undefined) ?? ['', '', ''];
+    const rows = [0, 1, 2].map((k) => {
+      const input = h('input', { class: 'g-input', placeholder: k === 0 ? 'el e gelos, eu nu' : 'el…, eu…', value: vals[k] ?? '' });
+      input.addEventListener('input', () => {
+        vals[k] = input.value;
+        d.diffs = [...vals];
+      });
+      return input;
+    });
+    box.append(title('Trei lucruri ale personajului, nu ale tale:'), ...rows);
+  }
+  return () => stop();
 }

@@ -257,12 +257,13 @@ await step('catalog: căutare și filtru', async () => {
   if (n < 2) throw new Error(`${n} rezultate pentru „broș”`);
 });
 
-await step('începe aici: 12 exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
+await step('începe aici: 18 exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
   await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
   await page.goto(base + '#/scena');
   await page.locator('a.g-start').click();
   await page.locator('.g-row').first().waitFor();
-  if ((await page.locator('.g-row').count()) !== 12) throw new Error('nu sunt 12 exerciții ghidate');
+  if ((await page.locator('.g-row').count()) !== 18) throw new Error('nu sunt 18 exerciții ghidate');
+  await page.locator('.g-sec', { hasText: 'Din cercetare' }).waitFor();
   await page.locator('.g-row').first().click();
   await page.locator('.g-helps li').first().waitFor();
   if ((await page.locator('.g-helps li').count()) < 3) throw new Error('lipsește „Acest exercițiu te ajută”');
@@ -367,6 +368,53 @@ await step('unelte în pași: reveniri la punct, cronometru real față de mimă
   await page.locator('.do-verbs .g-input').first().fill('vreau să conving');
   if (await page.locator('.do-verbs .g-input.bad').count()) throw new Error('verbul bun e marcat greșit');
   await page.getByText('❚❚ Pauză').click();
+});
+
+await step('din cercetare: tracul înainte și după, ghidul de respirație, libretul pe ecran negru, înregistrarea cercurilor', async () => {
+  await page.goto(base + '#/scena/ghid/respiratie');
+  await page.getByText('Acest exercițiu te ajută').waitFor();
+  await page.locator('.g-src').waitFor();
+  await page.getByText('Începe ghidat').click();
+  await page.locator('.do-trac-before .seg-b', { hasText: /^7$/ }).click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.g-pacer-ball').waitFor();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${SHOTS}/s17-respiratie.png`, fullPage: true });
+  for (let k = 0; k < 4; k++) await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.do-trac-after .seg-b', { hasText: /^4$/ }).click();
+  await page.locator('.do-trac-after .g-do-note', { hasText: 'scăzut cu 3' }).waitFor();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Tracul: 7 → 4.').waitFor();
+
+  await page.goto(base + '#/scena/ghid/libret');
+  await page.getByText('Începe ghidat').click();
+  await page.locator('.do-lib-text textarea').fill('Una furtiva lagrima\nnegli occhi spuntò\nquelle festose giovani\ninvidiar sembrò\nche più cercando io vo');
+  await page.locator('.do-lib-text', { hasText: '5 versuri salvate' }).waitFor();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Pasul 3 din').waitFor();
+  for (let k = 0; k < 5; k++) {
+    await page.getByText('Arată versul').click();
+    await page.getByText('✓ Am știut').click();
+  }
+  await page.locator('.g-black', { hasText: '5 din 5' }).waitFor();
+  if (await page.getByText('Arată versul').isVisible()) throw new Error('butonul rămâne vizibil după ultimul vers');
+  await page.screenshot({ path: `${SHOTS}/s18-libret.png`, fullPage: true });
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.do-lib-plan', { hasText: 'peste 1 zi' }).waitFor();
+  const lib = await page.evaluate(() => JSON.parse(localStorage.getItem('solfegius.scena.libret') ?? '{}'));
+  if (lib.reviews?.length !== 1) throw new Error('recapitularea nu s-a salvat');
+
+  await page.goto(base + '#/scena/ghid/cercul2');
+  await page.getByText('Începe ghidat').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Pasul 2 din').waitFor();
+  await page.locator('.do-rec-1').getByText('● Înregistrează').click();
+  await page.locator('.do-rec-1').getByText('■ Oprește').waitFor();
+  await page.waitForTimeout(1200);
+  await page.locator('.do-rec-1').getByText('■ Oprește').click();
+  await page.locator('.do-rec-1 .g-do-note', { hasText: 'Gata' }).waitFor({ timeout: 5000 });
+  await page.screenshot({ path: `${SHOTS}/s19-cercul2.png`, fullPage: true });
 });
 
 await step('toaleta actorului: 5 exerciții la rând, până la final', async () => {

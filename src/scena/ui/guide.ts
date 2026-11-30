@@ -39,21 +39,24 @@ function voiceNote(): HTMLElement {
   return p;
 }
 
-/** Lista celor 12 exerciții ghidate, în ordinea în care le faci. */
+/** Lista exercițiilor ghidate: întâi cele din carte, apoi cele din cercetarea care o completează. */
 export function viewGuides(c: ScenaCtx): void {
   warmVoices();
   c.app.replaceChildren(...nn(
     h('a', { href: '#/scena', class: 'back' }, '← Scena'),
     h('h1', { class: 'display' }, 'Începe aici'),
-    h('p', { class: 'muted' }, `${GUIDED.length} exerciții din carte, pas cu pas. Vezi pe desen ce faci, auzi instrucțiunea și ai timpul numărat pe fiecare pas. Fă-le în ordine, câte unul pe zi.`),
+    h('p', { class: 'muted' }, `${GUIDED.filter((g) => g.ex).length} exerciții din carte și ${GUIDED.filter((g) => g.src).length} din cercetarea care o completează, pas cu pas. Vezi în poză ce faci, auzi instrucțiunea și ai timpul numărat. Fă-le în ordine, câte unul pe zi.`),
     voiceNote(),
-    h('ol', { class: 'g-list' }, GUIDED.map((g, i) => {
+    h('ol', { class: 'g-list' }, GUIDED.flatMap((g, i) => {
       const best = c.state.best[guideKey(g.id)];
-      return h('li', { style: `--i:${i}` }, h('a', { class: 'g-row', href: `#/scena/ghid/${g.id}` },
-        h('div', { class: 'g-thumb' }, art(g.steps[0].art)),
+      const head = g.src && !GUIDED[i - 1]?.src
+        ? [h('li', { class: 'g-sec' }, h('p', { class: 'eyebrow' }, 'Din cercetare'), h('small', { class: 'muted' }, 'Ce completează cartea pentru artistul liric: trac, memorare, muzică, prezență, ieșirea din rol.'))]
+        : [];
+      return [...head, h('li', { style: `--i:${i}` }, h('a', { class: 'g-row', href: `#/scena/ghid/${g.id}` },
+        h('div', { class: 'g-thumb' }, art(g.steps[0].art, undefined, g.steps[0].pic)),
         h('div', { class: 'lt' }, h('strong', {}, `${i + 1}. ${g.title}`), h('small', { class: 'muted' }, `~${minutes(g)} min · ${g.steps.length} pași`),
           h('small', { class: 'g-row-help' }, `Te ajută ${g.helps[0].replace(/;$/, '')}`)),
-        best !== undefined ? h('span', { class: cls('badge', best >= 0.7 && 'done') }, `${Math.round(best * 100)}%`) : h('span', { class: 'badge' }, 'nou')));
+        best !== undefined ? h('span', { class: cls('badge', best >= 0.7 && 'done') }, `${Math.round(best * 100)}%`) : h('span', { class: 'badge' }, 'nou')))];
     })),
   ));
 }
@@ -76,7 +79,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
   const intro = () => {
     stopAll();
     stopAll = noop;
-    const book = exById(g.ex);
+    const book = g.ex ? exById(g.ex) : undefined;
     c.app.replaceChildren(...nn(
       h('a', { href: '#/scena/ghid', class: 'back' }, '← Începe aici'),
       h('h1', { class: 'ex-title' }, g.title),
@@ -90,7 +93,8 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
         h('div', { class: 'st-meta' },
           h('span', {}, icon('timer'), `~${minutes(g)} min`),
           h('span', {}, `${g.steps.length} pași`),
-          book ? h('span', {}, `pag. ${book.page}`) : null)),
+          book ? h('span', {}, `pag. ${book.page}`) : null,
+          g.src ? h('span', {}, 'din cercetare') : null)),
       h('div', { class: 'g-learn' },
         h('p', {}, h('b', {}, '🎯 Ce antrenezi'), g.skill),
         h('p', {}, h('b', {}, '🎭 Pe scenă'), g.stage),
@@ -106,6 +110,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
       voiceNote(),
       h('div', { class: 'g-go' }, h('button', { class: 'btn primary big block', onclick: () => fresh() }, icon('play'), 'Începe ghidat')),
       book ? h('p', { class: 'small' }, h('a', { class: 'link', href: `#/scena/ex/${book.id}` }, `Exercițiul din carte: ${book.title} ›`)) : null,
+      g.src ? h('p', { class: 'small muted g-src' }, 'Sursa: ', g.src, '. Vezi docs/CERCETARE.md.') : null,
     ));
   };
 

@@ -53,7 +53,7 @@ Nișa aplicației: nicio aplicație de actorie sau de canto analizată nu leagă
 
 Fiecare exercițiu nou intră în „Începe aici” la fel ca cele din carte: la ce te ajută, de ce la fiecare pas, poză, vocea lui Rareș, cronometru și o unealtă care măsoară.
 
-**Valul 1: impact mare, dovezi bune.**
+**Valul 1: impact mare, dovezi bune.** Construit în v0.3.5, în „Începe aici”, secțiunea „Din cercetare”.
 
 1. **Respirația de scenă**: ghid vizual 6 pe minut (inspiri 4, expiri 6), apoi rutina de 4 minute înainte de intrare: respirație, încălzire pe pai, prima frază în minte, primul gest. Notezi tracul 0-10 înainte și după.
 2. **Monologul interior pe interludiu**: pornești o înregistrare cu interludiul ariei; aplicația îți cere să spui în gând ce gândește personajul, cu repere la fiecare schimbare din muzică.
