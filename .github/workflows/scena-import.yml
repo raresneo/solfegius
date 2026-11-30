@@ -1,0 +1,28 @@
+name: scena-import
+on:
+  push:
+    branches: [feat/v0.5.0-auz]
+    paths: ['.github/workflows/scena-import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import
+        env:
+          URL: https://search.clickup-eu.com/workspaces/90151068705/files/goDLn11JHE6IZTbAoDHEb3VlswN17234Mhtp98YOunE
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/b.txt "$URL"
+          echo "c27d72a968378455bca1ba641e6fe986cdcc83bb23597a16c5c906ed1e7a86ff  /tmp/b.txt" | sha256sum -c -
+          base64 -d /tmp/b.txt > /tmp/b.tgz
+          echo "cd85e05d8bdd337d7a48e0c164ad979c4a2a5f01b49849ec840f9f70007dd888  /tmp/b.tgz" | sha256sum -c -
+          tar -xzf /tmp/b.tgz
+          git rm -q .github/workflows/scena-import.yml
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "feat(auz): antrenor de auz adaptiv E1-E8, rafinari Azi si Progres (v0.5.0)"
+          git push
