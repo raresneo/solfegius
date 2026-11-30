@@ -17,6 +17,8 @@ import type { ScenaState } from '../store.ts';
 import { MODE_RUNNERS, nn, seg } from './modes.ts';
 import { cls, download } from './kit.ts';
 import { countUp, haptic, replay, toast } from './fx.ts';
+import { art } from './art.ts';
+import { GUIDED, guidedFor } from '../guided.ts';
 import type { AutoScore, ModeCtx } from './kit.ts';
 
 export interface ScenaCtx {
@@ -92,6 +94,12 @@ export function viewHub(c: ScenaCtx): void {
   c.app.replaceChildren(
     h('h1', { class: 'display' }, 'Scena'),
     h('p', { class: 'muted' }, 'Artistul liric după Stanislavski, „Munca actorului cu sine însuși”: toate exercițiile din carte, pe capitole, cu pagina de unde vin.'),
+    h('a', { class: 'g-start', href: '#/scena/ghid' },
+      h('div', { class: 'g-start-art' }, art('stand')),
+      h('div', {},
+        h('span', { class: 'eyebrow' }, 'Pentru începători'),
+        h('strong', {}, `Începe aici: ${GUIDED.length} exerciții ghidate`),
+        h('small', { class: 'muted' }, 'Desen, voce și cronometru pe fiecare pas. Știi mereu exact ce ai de făcut.'))),
     h('section', { class: 'hero-card' },
       h('div', { class: 'hero-top' }, h('span', { class: 'eyebrow' }, 'Antrenament și disciplină'), h('span', { class: 'chip' }, '~15 min')),
       h('h2', {}, 'Toaleta actorului'),
@@ -192,6 +200,7 @@ function info(e: StEx, onAllSteps: () => void): HTMLElement {
         h('span', {}, `pag. ${e.page}${ch ? ` · cap. ${ch.roman}` : ''}`)),
     ),
     base ? h('p', { class: 'small' }, 'Variantă a exercițiului ', h('a', { class: 'link', href: `#/scena/ex/${base.id}` }, base.title)) : null,
+    guideLink(e.id),
     e.steps.length ? h('div', { class: 'st-steps-head' }, h('h2', {}, 'Pașii tăi'), counter) : null,
     e.steps.length ? h('p', { class: 'muted small' }, 'Atinge pasul după ce l-ai făcut. Pasul aprins e cel de acum.') : null,
     e.steps.length ? h('ol', { class: 'st-stepper' }, items) : null,
@@ -201,6 +210,12 @@ function info(e: StEx, onAllSteps: () => void): HTMLElement {
   );
 }
 
+/** Dacă exercițiul are variantă ghidată pentru începători, linkul spre ea. */
+function guideLink(exId: string): HTMLElement | null {
+  const g = guidedFor(exId);
+  return g ? h('a', { class: 'g-link', href: `#/scena/ghid/${g.id}` }, icon('play'), 'Fă-l ghidat: desen, voce și cronometru pe fiecare pas ›') : null;
+}
+
 const cheer = (sc: number): string =>
   sc >= 0.9 ? 'Excelent. Asta e starea de lucru pe care o cauți pe scenă.'
     : sc >= PASS ? 'Bine lucrat. Încă o repetare și intră în corp.'
@@ -208,7 +223,7 @@ const cheer = (sc: number): string =>
         : 'Nu-i nimic: repetiția e antrenament, nu examen. Mai încearcă o dată.';
 
 /** Panoul de rezultat al aplicației, plus scorul care urcă, o propoziție de încurajare și vibrația de final. */
-function scResult(c: ScenaCtx, score: number, summary: string, actions: HTMLElement[]): HTMLElement {
+export function scResult(c: ScenaCtx, score: number, summary: string, actions: HTMLElement[]): HTMLElement {
   const el = c.resultPanel(score, summary, actions);
   const sc = el.querySelector<HTMLElement>('.score');
   if (sc) {

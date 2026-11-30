@@ -245,6 +245,32 @@ await step('catalog: căutare și filtru', async () => {
   if (n < 2) throw new Error(`${n} rezultate pentru „broș”`);
 });
 
+await step('începe aici: 12 exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
+  await page.goto(base + '#/scena');
+  await page.locator('a.g-start').click();
+  await page.locator('.g-row').first().waitFor();
+  if ((await page.locator('.g-row').count()) !== 12) throw new Error('nu sunt 12 exerciții ghidate');
+  await page.locator('.g-row').first().click();
+  await page.getByText('Începe ghidat').click();
+  await page.locator('.g-art-wrap svg').waitFor();
+  await page.getByText('Pasul 1 din').waitFor();
+  if (await page.locator('.tabbar').isVisible()) throw new Error('bara de jos ar trebui ascunsă');
+  const t1 = await page.locator('.g-player .st-ring b').textContent();
+  await page.waitForTimeout(2300);
+  const t2 = await page.locator('.g-player .st-ring b').textContent();
+  if (t1 === t2) throw new Error(`cronometrul pasului stă pe loc (${t1})`);
+  await page.getByText('❚❚ Pauză').click();
+  await page.getByText('▶ Continuă').waitFor();
+  for (let k = 0; k < 20 && !(await page.locator('.st-check').count()); k++) await page.locator('.g-controls .btn.primary').click();
+  const n = await page.locator('.st-check .chk').count();
+  for (let i = 0; i < n; i++) await page.locator('.st-check .chk').nth(i).getByText('Da', { exact: true }).click();
+  await page.getByText('Vezi rezultatul').click();
+  await page.locator('.result .score[data-done]').waitFor({ timeout: 5000 });
+  if ((await page.locator('.result .score').textContent()) !== '100%') throw new Error('scor greșit');
+  await page.goto(base + '#/scena/ex/P1-VI-02');
+  await page.locator('a.g-link').waitFor();
+});
+
 await step('toaleta actorului: 5 exerciții la rând, până la final', async () => {
   await page.goto(base + '#/scena/toaleta');
   await page.getByText('Toaleta actorului · 1 / 5').waitFor();

@@ -44,3 +44,8 @@ Progresul intră în seria de zile și în ecranul Progres. Totul rămâne pe te
 
 - `tests/scena.test.ts`: catalogul complet, antrenamentul zilnic, bătăile (inclusiv întârzierea AirPods), pauzele din voce, marcarea textului, observația, situațiile, exportul.
 - `tests/e2e/scena.mjs`: fiecare ecran cap-coadă în Chromium, cu microfon simulat (voce 0,8 s, liniște 0,7 s).
+
+## Începe aici (exerciții ghidate)
+
+12 exerciții din carte desfăcute pentru începători (`src/scena/guided.ts`): corpul liber, pianul, punctul luminos, cercurile atenției, numărarea banilor, „dacă” magic, situațiile propuse, filmul interior, memoria simțurilor, comunicarea fără cuvinte, bucăți și sarcini, tempo-ritmul. Fiecare pas are o instrucțiune scurtă, un desen SVG animat (`ui/art.ts`, desenat în cod), timpul lui și, unde trebuie, metronom. Instrucțiunea e citită cu vocea în română a telefonului (`ui/voice.ts`, Web Speech, pe dispozitiv); fără voce în română rămân textul și semnalul sonor. Scorul intră în progres sub `scena/G-<id>`.
+
