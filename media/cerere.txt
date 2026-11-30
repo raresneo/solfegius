@@ -1,1 +1,2 @@
 Cerere 1: vocea Rareș Pantis povestitor + 18 poze Rares-(ME), 30.11.2026
+Cerere 2: verificare după importul v0.3.3, fără regenerare (clipurile și pozele există deja)
