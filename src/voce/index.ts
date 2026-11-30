@@ -9,7 +9,7 @@ import { LEVELS, adapt, levelOf, median, midiName, placeLevel, roots } from './a
 import { Live } from './live.ts';
 import { messaRunner, noteRunner, rangeRunner, scaleRunner } from './run.ts';
 import type { Runner } from './run.ts';
-import { addLoad, addVibrato, dayKey, loadVoice, logSession, minTolFor, saveVoice, setLevel, todayHealth } from './store.ts';
+import { VOICE_KEY, addLoad, addVibrato, dayKey, loadVoice, logSession, minTolFor, saveVoice, setLevel, todayHealth } from './store.ts';
 import type { Health, Session, VoiceProfile } from './store.ts';
 
 export interface VoceCtx {
@@ -31,15 +31,45 @@ const workLow = (p: VoiceProfile): number => p.range?.workLow ?? 57;
 const workHigh = (p: VoiceProfile): number => p.range?.workHigh ?? 69;
 const mid = (p: VoiceProfile): number => Math.round((workLow(p) + workHigh(p)) / 2);
 
-/** Cartonașul de pe ecranul Azi. */
+/** Următorul exercițiu nefăcut azi. Fără întrebarea despre voce de azi mergem întâi în hub, unde e pusă. */
+function nextUp(p: VoiceProfile): { href: string; label: string } | null {
+  if (!p.placed || todayHealth(p) === null || todayHealth(p) === 'raguseala') return null;
+  const L = levelOf(p.level);
+  const steps: [Session['kind'], string, boolean][] = [
+    ['ambitus', 'Ambitusul', !p.range || Date.now() - p.range.at > 14 * 86_400_000],
+    ['nota', 'Nota ținută', true],
+    ['vocaliza', 'Vocaliza', true],
+    ['messa', 'Messa di voce', !!L.messa],
+    ['agilitate', 'Agilitate', !!L.agility],
+  ];
+  const s = steps.find(([k, , on]) => on && !done(p, k));
+  return s ? { href: `#/voce/${s[0]}`, label: s[1] } : null;
+}
+
+/** Cartonașul de pe ecranul Azi: nivelul și, dacă se poate, direct următorul exercițiu. */
 export function voceHomeCard(): HTMLElement {
   const p = loadVoice();
   const L = levelOf(p.level);
-  return h('a', { class: 'vc-home', href: '#/voce' },
+  const hl = todayHealth(p);
+  const next = nextUp(p);
+  const sub = !p.placed ? 'Test de plasare de 4 minute, apoi exerciții pe măsura ta'
+    : hl === 'raguseala' ? 'Azi vocea se odihnește'
+      : next ? `Urmează azi: ${next.label} · ±${p.tol} cenți`
+        : hl === null ? `Spune cum îți simți vocea, apoi începi · ±${p.tol} cenți` : `Gata pe azi ✓ · ±${p.tol} cenți`;
+  return h('a', { class: 'vc-home', href: next?.href ?? '#/voce' },
     h('span', { class: 'vc-lvl' }, `V${L.n}`),
-    h('span', { class: 'lt' }, h('strong', {}, p.placed ? L.name : 'Află-ți nivelul vocal'),
-      h('small', { class: 'muted' }, p.placed ? `±${p.tol} cenți${p.range ? ` · ${midiName(p.range.low)}–${midiName(p.range.high)}` : ''}` : 'Test de plasare de 4 minute, apoi exerciții pe măsura ta')),
+    h('span', { class: 'lt' }, h('strong', {}, p.placed ? L.name : 'Află-ți nivelul vocal'), h('small', { class: 'muted' }, sub)),
     h('span', { class: 'chev' }, '›'));
+}
+
+/** Pentru ecranul Progres. */
+export function voceStats(): { level: number; tol: number; placed: boolean; sessions: number } {
+  const p = loadVoice();
+  return { level: p.level, tol: p.tol, placed: p.placed, sessions: p.sessions.length };
+}
+
+export function clearVoce(): void {
+  localStorage.removeItem(VOICE_KEY);
 }
 
 function checkIn(p: VoiceProfile, again: () => void): HTMLElement {
@@ -104,7 +134,8 @@ function hub(c: VoceCtx): () => void {
       item('#/voce/nota', 'Nota ținută', `3 note, ${L.sustain} s: centru, alunecare, atac, vibrato.`, 'nota'),
       item('#/voce/vocaliza', 'Vocaliza', `Scări și arpegii pe metronom, ${L.bpm} pe minut, urcând pe semiton.`, 'vocaliza'),
       item('#/voce/messa', 'Messa di voce', 'Piano, crescendo, decrescendo pe aceeași notă, fără să muți intonația.', 'messa', !L.messa),
-      item('#/voce/agilitate', 'Agilitate', 'Note rapide, legate, cromatic și arpegii largi.', 'agilitate', !L.agility)),
+      item('#/voce/agilitate', 'Agilitate', 'Note rapide, legate, cromatic și arpegii largi.', 'agilitate', !L.agility),
+      item('#/auz/canta', 'Cântă din auz', 'Cadență, apoi treapta cerută, fără notă de referință. Din antrenorul de auz.', null)),
     h('p', { class: 'vc-safe small' }, `Sesiuni scurte, 5–10 minute. Te oprești la durere, zgâriere sau răgușeală. Încheie cu un minut de „mmm” sau pe pai. Azi: ${loadMin} min.`),
     p.placed ? h('p', { class: 'small' }, h('a', { class: 'link', href: '#/voce/plasare' }, 'Refă testul de plasare ›')) : null,
     h('h2', { class: 'vc-h2' }, 'Istoric'),

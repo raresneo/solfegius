@@ -78,7 +78,7 @@ await step('hub: întrebarea despre voce, profilul V1, testul de plasare, exerci
   if (await page.locator('.vc-check').count()) throw new Error('întrebarea a rămas după răspuns');
   await page.getByText('🎯 Test de plasare (~4 min)').waitFor();
   const items = await page.locator('.vc-item').count();
-  if (items !== 5) throw new Error(`${items} exerciții, nu 5 (ambitus, notă, vocaliză, messa, agilitate)`);
+  if (items !== 6) throw new Error(`${items} exerciții, nu 6 (ambitus, notă, vocaliză, messa, agilitate, cântă din auz)`);
   if ((await page.locator('.vc-item.locked').count()) !== 2) throw new Error('messa și agilitatea nu sunt marcate pentru V5+ și V6+');
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/v01-hub.png` });

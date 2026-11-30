@@ -1,14 +1,14 @@
 /* Vocea: antrenorul de voce adaptiv. Aceleași culori ca restul aplicației: negru, auriu, verde pentru reușită. */
 
 /* Cartonașul de pe Azi */
-.vc-home {
+.vc-home, .az-home {
   display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 6px 0 4px; color: var(--ink);
   background: linear-gradient(135deg, #1b1810, var(--panel)); border: 2px solid rgba(212, 175, 55, 0.35);
   border-radius: 20px; box-shadow: 0 4px 0 #0a0a0d; transition: transform 0.08s, box-shadow 0.08s;
 }
-.vc-home:active { transform: translateY(4px); box-shadow: 0 0 0 #0a0a0d; }
-.vc-home strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; }
-.vc-home .chev { color: var(--gold); font-size: 1.6rem; }
+.vc-home:active, .az-home:active { transform: translateY(4px); box-shadow: 0 0 0 #0a0a0d; }
+.vc-home strong, .az-home strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; }
+.vc-home .chev, .az-home .chev { color: var(--gold); font-size: 1.6rem; }
 .vc-lvl {
   flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
   background: rgba(212, 175, 55, 0.14); color: var(--gold); font-weight: 800; font-size: 1.05rem; border: 2px solid rgba(212, 175, 55, 0.4);
