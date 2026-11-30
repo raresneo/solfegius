@@ -1,0 +1,30 @@
+name: scena-import
+on:
+  push:
+    branches: [feat/v0.3.2-incepe-aici]
+    paths: ['.github/workflows/scena-import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/v0.3.2-incepe-aici
+      - name: Import bundle
+        env:
+          BUNDLE_URL: https://search.clickup-eu.com/workspaces/90151068705/files/WoqeJIh0nckKrDuuCPG2EQeAHuCSvTPDlYkqj8BDNCw
+        run: |
+          set -euo pipefail
+          curl -fsSL "$BUNDLE_URL" -o /tmp/x.txt
+          echo "437eab10dcaf9d2464f578f819531fabc9eae4f419afc7d93bcf9a8decce360b  /tmp/x.txt" | sha256sum -c
+          base64 -d /tmp/x.txt > /tmp/x.tgz
+          echo "0ccc535ed1daf3beaee3c2f5fcf5fe84b5dbd941e4a24ed0b775088ae0806f35  /tmp/x.tgz" | sha256sum -c
+          tar xzf /tmp/x.tgz
+          git rm -q .github/workflows/scena-import.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "v0.3.2 Scena: Începe aici, 12 exerciții ghidate cu desen, voce și cronometru"
+          git push origin HEAD:feat/v0.3.2-incepe-aici
