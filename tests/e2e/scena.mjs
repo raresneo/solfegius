@@ -264,8 +264,12 @@ await step('începe aici: 12 exerciții ghidate, desen, pași cu cronometru, pâ
   await page.locator('.g-row').first().waitFor();
   if ((await page.locator('.g-row').count()) !== 12) throw new Error('nu sunt 12 exerciții ghidate');
   await page.locator('.g-row').first().click();
+  await page.locator('.g-helps li').first().waitFor();
+  if ((await page.locator('.g-helps li').count()) < 3) throw new Error('lipsește „Acest exercițiu te ajută”');
+  await page.locator('.g-learn').first().waitFor();
   await page.getByText('Începe ghidat').click();
   await page.locator('.g-art-wrap .g-art').waitFor();
+  await page.locator('.g-player .g-why').waitFor();
   await page.getByText('Pasul 1 din').waitFor();
   if (existsSync(join(DIST, 'foto/stand.webp'))) {
     await page.locator('.g-art-wrap .g-art.has-foto img').waitFor({ timeout: 5000 });
@@ -319,6 +323,50 @@ await step('vocea lui Rareș: întâi se aude clipul pasului, apoi pornește cro
     await page.unroute('**/foto/*.webp');
     await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
   }
+});
+
+await step('unelte în pași: reveniri la punct, cronometru real față de mimă, verbe nu stări', async () => {
+  await page.goto(base + '#/scena/ghid/punct-luminos');
+  await page.getByText('Acest exercițiu te ajută').waitFor();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${SHOTS}/s15-ajuta.png`, fullPage: true });
+  await page.getByText('Începe ghidat').click();
+  for (let k = 0; k < 3; k++) await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Pasul 4 din').waitFor();
+  for (let k = 0; k < 3; k++) await page.getByText('↩ M-am întors la punct').click();
+  if ((await page.locator('.do-returns .g-count').textContent()) !== '3') throw new Error('revenirile nu se numără');
+  await page.screenshot({ path: `${SHOTS}/s16-unealta.png`, fullPage: true });
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Reveniri la punct: 3.').waitFor();
+  const n = await page.locator('.st-check .chk').count();
+  for (let i = 0; i < n; i++) await page.locator('.st-check .chk').nth(i).getByText('Da', { exact: true }).click();
+  await page.getByText('Vezi rezultatul').click();
+  await page.locator('.result .score[data-done]').waitFor({ timeout: 5000 });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('solfegius.scena.ghid') ?? '{}'));
+  if (saved['punct-luminos']?.at(-1)?.data?.returns !== 3) throw new Error('sesiunea nu s-a salvat');
+
+  await page.goto(base + '#/scena/ghid/banii');
+  await page.getByText('Începe ghidat').click();
+  await page.getByText('▶ Pornesc cronometrul').click();
+  await page.waitForTimeout(1300);
+  await page.getByText('■ Am terminat').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.getByText('Pasul 3 din').waitFor();
+  await page.getByText('▶ Pornesc cronometrul').click();
+  await page.waitForTimeout(1300);
+  await page.getByText('■ Am terminat').click();
+  await page.locator('.do-watch-mime .g-do-note', { hasText: 'fără foi' }).waitFor();
+
+  await page.goto(base + '#/scena/ghid/bucati');
+  await page.getByText('Începe ghidat').click();
+  await page.locator('.g-controls .btn.primary').click();
+  await page.locator('.do-verbs .g-input').first().fill('trist');
+  await page.locator('.do-verbs .g-warn', { hasText: 'e o stare' }).waitFor();
+  await page.locator('.do-verbs .g-input').first().fill('vreau să conving');
+  if (await page.locator('.do-verbs .g-input.bad').count()) throw new Error('verbul bun e marcat greșit');
+  await page.getByText('❚❚ Pauză').click();
 });
 
 await step('toaleta actorului: 5 exerciții la rând, până la final', async () => {

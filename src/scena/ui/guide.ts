@@ -8,6 +8,8 @@ import { selfScore } from '../plan.ts';
 import { GUIDED, guideKey, guidedById, totalSec } from '../guided.ts';
 import type { Guided } from '../guided.ts';
 import { art } from './art.ts';
+import { Session, doTool, summary } from './gdo.ts';
+import type { DoTool } from './gdo.ts';
 import { blip, haptic, replay, toast } from './fx.ts';
 import { cls, fmt, keepAwake, ring, softBell, startMetronome } from './kit.ts';
 import type { Metro } from './kit.ts';
@@ -49,7 +51,8 @@ export function viewGuides(c: ScenaCtx): void {
       const best = c.state.best[guideKey(g.id)];
       return h('li', { style: `--i:${i}` }, h('a', { class: 'g-row', href: `#/scena/ghid/${g.id}` },
         h('div', { class: 'g-thumb' }, art(g.steps[0].art)),
-        h('div', { class: 'lt' }, h('strong', {}, `${i + 1}. ${g.title}`), h('small', { class: 'muted' }, `~${minutes(g)} min · ${g.steps.length} pași`)),
+        h('div', { class: 'lt' }, h('strong', {}, `${i + 1}. ${g.title}`), h('small', { class: 'muted' }, `~${minutes(g)} min · ${g.steps.length} pași`),
+          h('small', { class: 'g-row-help' }, `Te ajută ${g.helps[0].replace(/;$/, '')}`)),
         best !== undefined ? h('span', { class: cls('badge', best >= 0.7 && 'done') }, `${Math.round(best * 100)}%`) : h('span', { class: 'badge' }, 'nou')));
     })),
   ));
@@ -64,6 +67,11 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
   }
   warmVoices();
   let stopAll: () => void = noop;
+  let ses = new Session(g.id);
+  const fresh = () => {
+    ses = new Session(g.id);
+    run(0);
+  };
 
   const intro = () => {
     stopAll();
@@ -72,7 +80,10 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
     c.app.replaceChildren(...nn(
       h('a', { href: '#/scena/ghid', class: 'back' }, '← Începe aici'),
       h('h1', { class: 'ex-title' }, g.title),
-      h('div', { class: 'g-hero' }, art(g.steps[0].art, g.steps[0].bpm)),
+      h('div', { class: 'g-hero' }, art(g.steps[0].art, g.steps[0].bpm, g.steps[0].pic)),
+      h('div', { class: 'g-helps' },
+        h('p', { class: 'eyebrow' }, 'Acest exercițiu te ajută'),
+        h('ul', {}, g.helps.map((x) => h('li', {}, x)))),
       h('div', { class: 'st-goal' },
         h('p', { class: 'eyebrow' }, 'De ce'),
         h('p', { class: 'st-sum' }, g.why),
@@ -80,13 +91,20 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
           h('span', {}, icon('timer'), `~${minutes(g)} min`),
           h('span', {}, `${g.steps.length} pași`),
           book ? h('span', {}, `pag. ${book.page}`) : null)),
+      h('div', { class: 'g-learn' },
+        h('p', {}, h('b', {}, '🎯 Ce antrenezi'), g.skill),
+        h('p', {}, h('b', {}, '🎭 Pe scenă'), g.stage),
+        h('p', {}, h('b', {}, '✅ Semn că a mers'), g.sign)),
       h('div', { class: 'st-hint' }, icon('list'), h('span', {}, h('b', {}, 'Ai nevoie de: '), g.need)),
       h('div', { class: 'g-avoid' }, h('b', {}, 'Atenție: '), g.avoid),
       h('details', { class: 'g-preview' },
         h('summary', {}, `Vezi toți cei ${g.steps.length} pași`),
-        h('ol', {}, g.steps.map((s) => h('li', {}, h('span', {}, s.say), h('small', { class: 'muted' }, s.sec ? fmt(s.sec) : 'fără timp'))))),
+        h('ol', {}, g.steps.map((s) => h('li', {},
+          h('span', {}, s.say),
+          h('small', { class: 'g-li-why' }, h('b', {}, 'De ce: '), s.why),
+          h('small', { class: 'muted' }, s.sec ? fmt(s.sec) : 'fără timp, cât ai nevoie'))))),
       voiceNote(),
-      h('button', { class: 'btn primary big block', onclick: () => run(0) }, icon('play'), 'Începe ghidat'),
+      h('div', { class: 'g-go' }, h('button', { class: 'btn primary big block', onclick: () => fresh() }, icon('play'), 'Începe ghidat')),
       book ? h('p', { class: 'small' }, h('a', { class: 'link', href: `#/scena/ex/${book.id}` }, `Exercițiul din carte: ${book.title} ›`)) : null,
     ));
   };
@@ -110,6 +128,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
     let release: () => void = noop;
     let cancelSpeak: () => void = noop;
     const r = ring();
+    const tool: DoTool | null = s.do ? doTool(s.do, ses) : null;
     const status = h('small', { class: 'g-status' });
     const pauseBtn = h('button', { class: 'btn ghost', onclick: () => togglePause() }, '❚❚ Pauză');
     const nextBtn = h('button', { class: 'btn primary big', onclick: () => run(i + 1) }, s.sec ? 'Următorul ›' : 'Gata, mai departe ›');
@@ -188,11 +207,14 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
       release();
       cancelSpeak();
       metroOff();
+      tool?.stop();
     };
     const wrap = h('div', { class: 'g-player enter' },
-      h('div', { class: cls('g-art-wrap', s.art === 'dot' && 'dark') }, art(s.art, s.bpm)),
+      h('div', { class: cls('g-art-wrap', s.art === 'dot' && 'dark') }, art(s.art, s.bpm, s.pic)),
       h('p', { class: 'g-say' }, s.say),
+      h('p', { class: 'g-why' }, h('b', {}, 'De ce: '), s.why),
       s.tip ? h('p', { class: 'g-tip' }, s.tip) : null,
+      tool ? tool.el : null,
       status,
       s.sec ? r.el : h('p', { class: 'g-free' }, 'Fără timp: apasă când ai terminat.'),
       h('div', { class: 'g-controls' }, backBtn, s.sec ? pauseBtn : null, nextBtn),
@@ -216,6 +238,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
   };
 
   const reflect = () => {
+    const measured = summary(ses);
     const ans: (number | null)[] = g.ask.map(() => null);
     const done = h('button', { class: 'btn primary big block', disabled: true, onclick: () => finish() }, 'Vezi rezultatul');
     const cards = g.ask.map((q, k) => {
@@ -232,6 +255,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
       return card;
     });
     const finish = () => {
+      ses.commit();
       const score = selfScore(ans);
       recordBest(c.state, guideKey(g.id), score);
       markPracticed(c.state);
@@ -242,7 +266,7 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
       c.app.replaceChildren(
         h('h1', { class: 'ex-title' }, g.title),
         scResult(c, score, `Ai făcut toți cei ${g.steps.length} pași.`, [
-          h('button', { class: 'btn', onclick: () => run(0) }, '↻ Încă o dată'),
+          h('button', { class: 'btn', onclick: () => fresh() }, '↻ Încă o dată'),
           next ? h('a', { class: 'btn primary', href: `#/scena/ghid/${next.id}` }, `Următorul: ${next.title} ›`) : h('a', { class: 'btn primary', href: '#/scena/ghid' }, 'Toate exercițiile ghidate'),
         ]),
       );
@@ -251,6 +275,8 @@ export function viewGuide(c: ScenaCtx, id: string): () => void {
       h('div', { class: 'g-dots' }, g.steps.map(() => h('i', { class: 'done' }))),
       h('h1', { class: 'ex-title' }, 'Cum a mers?'),
       h('div', { class: 'g-art-wrap' }, art('write')),
+      h('div', { class: 'g-learn' }, h('p', {}, h('b', {}, '✅ Semn că a mers'), g.sign)),
+      ...nn(measured.length ? h('div', { class: 'g-sum' }, h('p', { class: 'eyebrow' }, 'Ce ai notat azi'), h('ul', {}, measured.map((x) => h('li', {}, x)))) : null),
       h('div', { class: 'st-check' }, h('p', { class: 'muted small' }, 'Răspunde sincer: scorul e pentru tine.'), ...cards, done),
     );
     toast('Toți pașii făcuți ✓', 'ok');
