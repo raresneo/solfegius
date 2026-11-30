@@ -2,14 +2,23 @@
 // Le generează o singură dată .github/workflows/media.yml; aplicația doar le citește.
 import type { ArtName } from './guided.ts';
 
-/** Pașii care au poză cu Rareș. Restul rămân desene animate: respirația, metronomul, cercurile, scanarea. */
-export const FOTO: readonly ArtName[] = [
+/** Ilustrațiile care au poză cu Rareș. Doar punctul luminos rămâne desen: acolo ecranul întunecat e exercițiul. */
+export const FOTO_ARTS: readonly ArtName[] = [
   'stand', 'sit', 'fist', 'release', 'shoulders', 'walk', 'push', 'calc', 'think',
   'papers', 'mime', 'door', 'barricade', 'film', 'speak', 'memory', 'pair', 'bag',
+  'breath', 'scan', 'circle-s', 'circle-m', 'circle-l', 'note', 'score', 'metro', 'write',
 ];
 
-export const hasFoto = (name: ArtName): boolean => FOTO.includes(name);
-export const fotoSrc = (name: ArtName): string => `foto/${name}.webp`;
+/** Poze proprii pentru câțiva pași (câmpul pic din pas): privirea pentru fiecare gând, graba, bucuria, nota în efort. */
+export const FOTO_PICS = ['pair-vino', 'pair-pleaca', 'pair-iarta', 'bag-rush', 'door-friend', 'push-sing'] as const;
+
+export const FOTO: readonly string[] = [...FOTO_ARTS, ...FOTO_PICS];
+
+/** Peste aceste poze rămâne și desenul animat, ca să vezi mișcarea: respirația, scanarea, cercurile, pendulul. */
+export const OVERLAY: readonly ArtName[] = ['breath', 'scan', 'circle-s', 'circle-m', 'circle-l', 'metro'];
+
+export const hasFoto = (key: string): boolean => FOTO.includes(key);
+export const fotoSrc = (key: string): string => `foto/${key}.webp`;
 
 /** Cheia unui clip de voce: FNV-1a pe 32 de biți peste text. Text schimbat = clip nou. */
 export function sayHash(text: string): string {
