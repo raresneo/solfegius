@@ -49,3 +49,10 @@ Progresul intră în seria de zile și în ecranul Progres. Totul rămâne pe te
 
 12 exerciții din carte desfăcute pentru începători (`src/scena/guided.ts`): corpul liber, pianul, punctul luminos, cercurile atenției, numărarea banilor, „dacă” magic, situațiile propuse, filmul interior, memoria simțurilor, comunicarea fără cuvinte, bucăți și sarcini, tempo-ritmul. Fiecare pas are o instrucțiune scurtă, un desen SVG animat (`ui/art.ts`, desenat în cod), timpul lui și, unde trebuie, metronom. Instrucțiunea e citită cu vocea în română a telefonului (`ui/voice.ts`, Web Speech, pe dispozitiv); fără voce în română rămân textul și semnalul sonor. Scorul intră în progres sub `scena/G-<id>`.
 
+### Vocea lui Rareș și pozele (v0.3.3)
+
+Instrucțiunile sunt citite cu vocea ElevenLabs „Rareș Pantis povestitor”: clipurile MP3 sunt generate o singură dată de `.github/workflows/media.yml` (`scripts/voce.ts`) și stau în `public/voce/`, cu lista în `public/voce/index.json`. Cheia unui clip e `sayHash(text)` din `src/scena/media.ts`: dacă schimbi textul unui pas, rulezi din nou workflow-ul și se generează doar clipurile noi. Cheia API stă numai în secretul `ELEVENLABS_API_KEY` din GitHub, niciodată în aplicație. Fără clip (offline, lipsă), aplicația cade pe vocea telefonului, apoi pe text.
+
+18 pași au poză cu Rareș (lista `FOTO` din `src/scena/media.ts`), generată în Higgsfield cu elementul „Rares-(ME)”; sursele sunt în `scripts/foto-surse.json`, iar `scripts/foto.ts` le aduce ca webp de 720 px în `public/foto/`. Respirația, scanarea, punctul, cercurile, metronomul, notițele și partitura rămân desene animate, pentru că arată mișcare și tempo. Dacă o poză nu se încarcă, apare desenul.
+
+Ca să regenerezi: GitHub › Actions › media › Run workflow (opțional „1” ca să refaci toate clipurile), sau schimbi `media/cerere.txt` pe o ramură.
