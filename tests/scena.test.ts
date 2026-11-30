@@ -181,3 +181,22 @@ test('export Markdown: rolul și jurnalul', () => {
   const j = journalMarkdown([{ id: '1', exId: 'P1-IV-17', title: 'Viața unui stejar', at: new Date(2026, 10, 25).getTime(), items: [{ q: 'Ce vezi?', a: 'Un stejar bătrân.' }] }]);
   assert.match(j, /## 2026-11-25 · Viața unui stejar \(P1-IV-17\)\n\n\*\*Ce vezi\?\*\*\n\nUn stejar bătrân\./);
 });
+
+test('începe aici: 12 exerciții ghidate, fiecare legat de carte, cu pași clari, desen cunoscut și timp', async () => {
+  const { GUIDED, ARTS, totalSec } = await import('../src/scena/guided.ts');
+  const { exById } = await import('../src/scena/catalog.ts');
+  assert.equal(GUIDED.length, 12);
+  assert.equal(new Set(GUIDED.map((g) => g.id)).size, 12, 'id-uri unice');
+  for (const g of GUIDED) {
+    assert.ok(exById(g.ex), `${g.id}: exercițiul din carte ${g.ex} există`);
+    assert.ok(g.steps.length >= 4, `${g.id}: cel puțin 4 pași`);
+    assert.ok(g.ask.length >= 2, `${g.id}: întrebări la final`);
+    assert.ok(totalSec(g) >= 60 && totalSec(g) <= 420, `${g.id}: între 1 și 7 minute`);
+    for (const st of g.steps) {
+      assert.ok((ARTS as readonly string[]).includes(st.art), `${g.id}: desenul ${st.art} există`);
+      assert.ok(st.say.length >= 10 && st.say.length <= 160, `${g.id}: instrucțiune scurtă și clară`);
+      assert.ok(st.sec >= 0 && st.sec <= 90);
+    }
+  }
+});
+

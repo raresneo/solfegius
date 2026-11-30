@@ -270,3 +270,104 @@ textarea:focus, input[type='text']:focus, input[type='search']:focus { outline: 
  .st-ex *, .st-toast, .st-countin b, .st-stages span { animation: none !important; }
  .mem-bar i, .st-breath i { transition: none !important; }
 }
+
+/* ---------- „Începe aici”: exerciții ghidate cu desen, voce și cronometru ---------- */
+.g-start {
+ display: flex; gap: 12px; align-items: center; padding: 14px; margin: 12px 0; border-radius: 20px;
+ background: linear-gradient(150deg, #1c2030, #141418 70%); border: 2px solid rgba(96, 165, 250, 0.45); box-shadow: 0 5px 0 #0a0a0d;
+ animation: rise 0.35s var(--ease-out) both; transition: transform 0.08s, box-shadow 0.08s;
+}
+.g-start:active { transform: translateY(4px); box-shadow: 0 0 0 #0a0a0d; }
+.g-start .eyebrow { color: #93c5fd; }
+.g-start strong { display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin: 4px 0; }
+.g-start-art { flex: none; width: 86px; }
+.g-link { display: flex; gap: 8px; align-items: center; margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: rgba(96, 165, 250, 0.1); border: 2px solid rgba(96, 165, 250, 0.4); color: #cfe0ff; font-weight: 700; font-size: 0.92rem; }
+.g-link .ico svg { width: 18px; height: 18px; }
+
+.g-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.g-art .ln { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.g-art .soft { fill: none; stroke: rgba(212, 175, 55, 0.4); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.g-art .gr { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 3; stroke-linecap: round; }
+.g-art .hot { stroke: #f87171; }
+.g-art .cool { stroke: #60a5fa; }
+.g-art .ok { stroke: #4ade80; }
+.g-art .fillg { fill: var(--gold); stroke: none; }
+.g-art .glow { fill: rgba(251, 191, 36, 0.14); }
+.g-art .lung ellipse { fill: rgba(96, 165, 250, 0.2); stroke: #60a5fa; stroke-width: 3; }
+.g-art .sun { fill: #fbbf24; stroke: none; }
+.g-art .band { stroke: #f472b6; }
+.g-art .wall { stroke: rgba(255, 255, 255, 0.22); stroke-width: 10; stroke-linecap: round; }
+.g-art .scanline { stroke: #60a5fa; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.9)); }
+.g-art .dark { fill: #030304; }
+.g-art .ring { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 3; }
+.g-art .ring.in { stroke: rgba(212, 175, 55, 0.35); fill: rgba(212, 175, 55, 0.05); }
+.g-art .ring.on { stroke: var(--gold); stroke-width: 4; fill: rgba(212, 175, 55, 0.1); }
+.g-art .tx { fill: var(--gold); font: 700 18px -apple-system, Roboto, sans-serif; text-anchor: middle; }
+.g-art .tx-s { fill: rgba(232, 214, 160, 0.85); font: 600 11px -apple-system, Roboto, sans-serif; }
+.g-art .ghost { stroke-dasharray: 7 7; animation: gdash 1.6s linear infinite; }
+@keyframes gdash { to { stroke-dashoffset: -28; } }
+.g-art .a-sway { transform-origin: 100px 150px; animation: gsway 5s ease-in-out infinite; }
+@keyframes gsway { 50% { transform: rotate(1.6deg); } }
+.g-art .a-shake { animation: gstrain 0.18s ease-in-out infinite; }
+.g-art .a-strain { animation: gstrain 0.35s ease-in-out infinite; }
+@keyframes gstrain { 50% { transform: translateX(2px); } }
+.g-art .a-blink, .g-art .a-wave { animation: gblink 1.3s ease-in-out infinite; }
+.g-art .a-wave.d2 { animation-delay: 0.25s; }
+.g-art .a-wave.d3 { animation-delay: 0.5s; }
+@keyframes gblink { 50% { opacity: 0.2; } }
+.g-art .a-pulse { transform-box: fill-box; transform-origin: center; animation: gpulse 2.4s ease-in-out infinite; }
+@keyframes gpulse { 50% { transform: scale(1.1); opacity: 0.75; } }
+.g-art .a-breathe ellipse { transform-box: fill-box; transform-origin: center; animation: gbreathe 8s ease-in-out infinite; }
+@keyframes gbreathe { 0%, 100% { transform: scale(0.78); } 50% { transform: scale(1.1); } }
+.g-art .a-scan { animation: gscan 4s ease-in-out infinite; }
+@keyframes gscan { 0% { transform: translateY(0); opacity: 0; } 10%, 90% { opacity: 1; } 100% { transform: translateY(116px); opacity: 0; } }
+.g-art .a-walk { animation: gbob 0.6s ease-in-out infinite; }
+.g-art .a-road { stroke-dasharray: 18 14; animation: gdash 0.9s linear infinite; }
+.g-art .a-float { animation: gbob 3s ease-in-out infinite; }
+.g-art .a-bob { animation: gbob 1.2s ease-in-out infinite; }
+@keyframes gbob { 50% { transform: translateY(-4px); } }
+.g-art .a-sheet { animation: gsheet 2.4s ease-in-out infinite; }
+@keyframes gsheet { 0%, 20% { transform: none; opacity: 1; } 70% { transform: translate(44px, -8px) rotate(8deg); opacity: 1; } 100% { transform: translate(44px, -8px) rotate(8deg); opacity: 0; } }
+.g-art .a-write { animation: gwrite 1.4s ease-in-out infinite; }
+@keyframes gwrite { 50% { transform: translate(-14px, 6px); } }
+.g-art .a-ray { stroke-dasharray: 6 8; animation: gdash 1s linear infinite; }
+.g-art .a-pop { animation: pop 0.6s var(--spring) both; }
+.g-art .a-swing { transform-origin: 100px 132px; animation: gswing var(--beat, 1s) ease-in-out infinite alternate; }
+@keyframes gswing { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.g-art .a-hand { transform-origin: 158px 52px; animation: gspin 4s linear infinite; }
+@keyframes gspin { to { transform: rotate(360deg); } }
+
+.g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.g-top .back { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-dots { display: flex; gap: 5px; margin: 10px 0 4px; }
+.g-dots i { flex: 1; height: 6px; border-radius: 999px; background: var(--panel2); transition: background 0.3s; }
+.g-dots i.done { background: #4ade80; }
+.g-dots i.on { background: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.55); }
+.g-step { color: var(--gold); margin: 6px 0 2px; }
+.g-player { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.g-player.enter { animation: rise 0.35s var(--ease-out) both; }
+.g-player.paused .g-art * { animation-play-state: paused !important; }
+.g-art-wrap { width: min(100%, 270px); margin: 4px auto 6px; padding: 12px; border-radius: 22px; background: radial-gradient(circle at 50% 40%, #1c1b24, #111115 72%); border: 2px solid var(--line); }
+.g-art-wrap.dark { background: #000; border-color: #000; }
+.g-say { font-family: 'Playfair Display', Georgia, serif; font-size: 1.26rem; line-height: 1.45; margin: 10px 4px 4px; color: #f8f1dc; }
+.g-tip { margin: 6px 0; padding: 8px 12px; border-radius: 12px; background: rgba(96, 165, 250, 0.08); border: 1px solid rgba(96, 165, 250, 0.3); font-size: 0.9rem; color: #cfe0ff; }
+.g-status { display: block; margin: 6px 0 0; font-weight: 800; color: #93c5fd; letter-spacing: 0.02em; }
+.g-free { color: var(--muted); margin: 10px 0; }
+.g-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.g-controls .btn.go { animation: pop 0.5s var(--spring); }
+.g-hero { width: min(100%, 300px); margin: 0 auto 8px; }
+.g-avoid { padding: 10px 12px; border-radius: 14px; background: rgba(248, 113, 113, 0.07); border: 1px solid rgba(248, 113, 113, 0.32); font-size: 0.92rem; margin: 8px 0; }
+.g-preview { margin: 10px 0; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.g-preview summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+.g-preview ol { padding-left: 1.2em; margin: 8px 0 0; }
+.g-preview li { margin: 6px 0; }
+.g-preview li small { display: block; }
+.g-list { list-style: none; padding: 0; display: grid; gap: 8px; margin: 12px 0; }
+.g-list li { animation: rise 0.35s var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+.g-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--panel); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); transition: transform 0.08s, box-shadow 0.08s; }
+.g-row:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.g-row .lt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.g-thumb { flex: none; width: 66px; padding: 4px; border-radius: 12px; background: #111115; }
+@media (prefers-reduced-motion: reduce) {
+ .g-art * { animation: none !important; }
+}

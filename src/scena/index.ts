@@ -10,6 +10,7 @@ import {
 } from './ui/views.ts';
 import type { ScenaCtx } from './ui/views.ts';
 import { viewRole, viewRoles } from './ui/roles.ts';
+import { viewGuide, viewGuides } from './ui/guide.ts';
 
 export interface ScenaHost {
   app: HTMLElement;
@@ -55,6 +56,10 @@ export function renderScena(host: ScenaHost, parts: string[]): () => void {
     case 'catalog':
       viewCatalog(c);
       return noop;
+    case 'ghid':
+      if (b) return viewGuide(c, b);
+      viewGuides(c);
+      return noop;
     case 'rol':
       if (b) viewRole(c, b);
       else viewRoles(c);
@@ -67,7 +72,7 @@ export function renderScena(host: ScenaHost, parts: string[]): () => void {
 /** Ecranele în care lucrezi (exercițiu, toaletă, fișe): bara de jos dispare, ca la solfegiu. */
 export function scenaFocus(parts: string[]): boolean {
   const [a, b] = parts;
-  return a === 'ex' || a === 'toaleta' || a === 'inainte' || a === 'text' || (a === 'fise' && !!b);
+  return a === 'ex' || a === 'toaleta' || a === 'inainte' || a === 'text' || ((a === 'fise' || a === 'ghid') && !!b);
 }
 
 /** Cardul de pe „Azi”: toaleta actorului de azi și cât din carte ai făcut. */
