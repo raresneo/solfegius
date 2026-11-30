@@ -9,7 +9,11 @@ export const ARTS = [
 export type ArtName = (typeof ARTS)[number];
 
 /** Unelte interactive în pași: ce poate măsura aplicația, peste ce cere cartea. */
-export const DO_KINDS = ['tension', 'ease-effort', 'ease-free', 'returns', 'count5', 'watch-real', 'watch-mime', 'verbs', 'key', 'guess'] as const;
+export const DO_KINDS = [
+  'tension', 'ease-effort', 'ease-free', 'returns', 'count5', 'watch-real', 'watch-mime', 'verbs', 'key', 'guess',
+  'trac-before', 'trac-after', 'pacer', 'marks', 'thoughts', 'rec-1', 'rec-2', 'rec-3', 'compare',
+  'lib-text', 'lib-quiz', 'lib-plan', 'ladder', 'fear', 'diffs',
+] as const;
 export type DoKind = (typeof DO_KINDS)[number];
 
 export interface GStep {
@@ -30,8 +34,10 @@ export interface GStep {
 export interface Guided {
   id: string;
   title: string;
-  /** exercițiul din carte pe care îl desface */
-  ex: string;
+  /** exercițiul din carte pe care îl desface; lipsește la exercițiile din cercetare */
+  ex?: string;
+  /** sursa exercițiilor din cercetare (docs/CERCETARE.md) */
+  src?: string;
   why: string;
   /** „Acest exercițiu te ajută:” și lista, fiecare rând începe cu „să” */
   helps: string[];
@@ -329,6 +335,154 @@ export const GUIDED: Guided[] = [
       { art: 'write', sec: 20, say: 'Ce s-a schimbat în respirație și în privire?', why: 'Tempo-ritmul adevărat se vede în respirație și în privire. Le observi ca să le recunoști pe scenă.' },
     ],
     ask: ['Ai simțit tempo-ul în tot corpul, nu doar în picioare?', 'Graba a venit din motiv, nu din joc?'],
+  },
+  // Din cercetare: ce completează cartea pentru artistul liric (docs/CERCETARE.md).
+  {
+    id: 'respiratie', title: 'Respirația de scenă: 6 pe minut și rutina de 4 minute',
+    src: 'respirație de rezonanță (Lehrer și Gevirtz 2014), încălzire semiocluzată (Titze 2006), rutină înainte de scenă',
+    why: 'Tracul grăbește respirația și strânge gâtul. O respirație lentă, cu expirația mai lungă, calmează corpul în câteva minute, iar rutina îți dă aceiași pași înainte de fiecare intrare.',
+    helps: [
+      'să-ți calmezi corpul în câteva minute înainte de o audiție sau de o intrare;',
+      'să ai o rutină fixă, aceeași de fiecare dată, care îi spune corpului că urmează scena;',
+      'să-ți încălzești vocea ușor, fără să o obosești;',
+      'să vezi pe cifre cât îți scade tracul după rutină.',
+    ],
+    skill: 'Respirația de rezonanță: în jur de 6 respirații pe minut, cu expirația mai lungă decât inspirația, plus o rutină scurtă de pregătire.',
+    stage: 'În culise, cu cinci minute înainte de intrare: respiri lent, faci câteva sunete pe „v” sau „m”, îți vezi prima frază și primul gest, apoi intri cu atenția pe partener, nu pe frică.',
+    sign: 'Nota de trac a scăzut după rutină, iar umerii și maxilarul sunt mai liberi decât la început.',
+    need: 'Un loc unde poți sta liniștit câteva minute.',
+    avoid: 'Nu forța aerul și nu-l ține în piept. Dacă amețești, revino la respirația obișnuită.',
+    steps: [
+      { art: 'stand', sec: 0, do: 'trac-before', say: 'Stai comod, cu tălpile pe podea. Cât de tare e tracul acum, de la 0 la 10?', why: 'Notezi punctul de plecare. La final compari și vezi cât te-a ajutat rutina.' },
+      { art: 'sit', sec: 90, do: 'pacer', say: 'Urmărește cercul: inspiri pe nas cât crește, expiri pe gură cât scade. Patru secunde intră, șase ies.', why: 'Expirația mai lungă încetinește pulsul și calmează corpul. În jur de șase respirații pe minut efectul e cel mai mare.', tip: 'Lasă burta și coastele să se miște, nu umerii.' },
+      { art: 'breath', sec: 45, pic: 'straw', say: 'Expiră pe un „vvv” lung și ușor, apoi pe un „mmm” cu buzele închise. Fără să împingi.', why: 'Sunetele cu gura aproape închisă încălzesc vocea cu efort mic. Sunt încălzirea cea mai blândă înainte de cântat.', tip: 'Poți folosi și un pai: sufli sunetul prin el.' },
+      { art: 'think', sec: 30, pic: 'sing-start', say: 'Închide ochii. Vezi unde intri, la cine te uiți și auzi în minte prima ta frază.', why: 'Repetiția în minte, cât mai aproape de scena reală, pregătește corpul. Pe scenă nu mai e prima dată.' },
+      { art: 'pair', sec: 20, pic: 'circle2', say: 'Deschide ochii și alege cui trimiți prima frază: partenerului sau unui punct din sală.', why: 'Atenția pe un om sau pe un loc din afara ta lasă corpul să lucreze singur. Atenția pe tine îl încurcă.' },
+      { art: 'write', sec: 0, do: 'trac-after', say: 'Cât e tracul acum, de la 0 la 10?', why: 'Vezi pe cifre ce a schimbat rutina. Dacă a scăzut, ai o unealtă pe care o poți folosi oriunde.' },
+    ],
+    ask: ['Ai putut urmări cercul fără să forțezi aerul?', 'A scăzut tracul măcar cu un punct?', 'Știi acum cui trimiți prima frază?'],
+  },
+  {
+    id: 'interludiu', title: 'Monologul interior pe interludiu',
+    src: 'Goldovsky, Bringing Opera to Life; Ostwald, Acting for Singers; monologul interior din studiourile de operă',
+    why: 'În operă orchestra cântă des fără tine: introducerea, pauzele, interludiile. Publicul te vede și atunci. Dacă personajul tău gândește pe muzică, intrarea vine firesc, nu ca un semnal tehnic.',
+    helps: [
+      'să nu mai „aștepți” intrarea, ci să trăiești pe muzica orchestrei;',
+      'să intri în prima frază dintr-un gând, nu dintr-o numărătoare;',
+      'să citești în muzică schimbările din personaj;',
+      'să umpli pauzele lungi fără grimase și fără gesturi în plus.',
+    ],
+    skill: 'Monologul interior pe muzică: legi fiecare schimbare din orchestră de un gând al personajului, spus în minte la persoana întâi.',
+    stage: 'La introducerea unei arii sau într-un interludiu, publicul vede un om care gândește și decide, iar prima notă cântată e urmarea firească a gândului.',
+    sign: 'Ai un gând pentru fiecare schimbare din muzică, iar intrarea ți s-a părut o decizie, nu un semnal.',
+    need: 'Înregistrarea ariei tale, cu introducerea sau un interludiu orchestral, pe alt dispozitiv sau în căști.',
+    avoid: 'Nu ilustra fiecare instrument cu gesturi. Gândul e în minte; corpul doar îl lasă să se vadă.',
+    steps: [
+      { art: 'score', sec: 0, pic: 'interlude', say: 'Pune înregistrarea la începutul introducerii sau al unui interludiu orchestral din aria ta.', why: 'Alegi bucata de muzică în care personajul e pe scenă, dar nu cântă. Acolo lucrezi azi.' },
+      { art: 'film', sec: 0, pic: 'interlude', do: 'marks', say: 'Ascultă și apasă de fiecare dată când se schimbă ceva: mai tare, mai încet, altă culoare, alt tempo.', why: 'Schimbările din muzică sunt schimbări în personaj. Compozitorul ți-a scris deja unde se întâmplă ceva.', tip: 'De obicei sunt între două și cinci schimbări.' },
+      { art: 'note', sec: 0, do: 'thoughts', say: 'Pentru fiecare schimbare, scrie ce gândește personajul, la persoana întâi. O propoziție scurtă.', why: 'Gândul la persoana întâi e acțiune interioară: „trebuie să-i spun”, „nu mai pot tăcea”. Pe el îl duci pe scenă.' },
+      { art: 'think', sec: 60, say: 'Ascultă din nou. Spune gândurile în minte, exact pe schimbări. Fața și corpul rămân liniștite.', why: 'Legi gândul de muzică. Publicul vede gândul în privire și în respirație, fără să faci nimic în plus.' },
+      { art: 'speak', sec: 30, pic: 'sing-start', say: 'La ultima schimbare, ia aer ca personajul care tocmai a decis ceva și cântă prima frază.', why: 'Respirația personajului leagă gândul de sunet. Așa prima notă devine o decizie, nu un start.' },
+      { art: 'write', sec: 0, say: 'Mai fă o dată, fără să te uiți la notițe. Ce s-a schimbat în intrare?', why: 'A doua oară gândurile sunt ale tale, nu ale hârtiei. Atunci se văd cel mai bine.' },
+    ],
+    ask: ['Ai găsit măcar două schimbări în muzică?', 'Ai avut un gând pentru fiecare?', 'Intrarea a venit dintr-un gând, nu dintr-o numărătoare?'],
+  },
+  {
+    id: 'cercul2', title: 'Al doilea cerc: cânți cuiva, nu în gol',
+    src: 'Patsy Rodenburg, The Second Circle; atenția îndreptată în afară (Chua et al. 2021)',
+    why: 'Există trei feluri de a fi pe scenă: închis în tine, împins spre toată lumea sau în contact cu cineva. Doar al treilea se simte viu din sală. Îl înveți comparând toate trei.',
+    helps: [
+      'să cânți cuiva anume, nu „spre sală” în general;',
+      'să recunoști când te închizi în tine sau când împingi sunetul;',
+      'să-ți auzi singur diferența, din înregistrări;',
+      'să ai prezență pe scenă fără să forțezi vocea.',
+    ],
+    skill: 'Prezența în al doilea cerc: energia și atenția merg spre un om anume și se întorc de la el, ca într-o conversație adevărată.',
+    stage: 'În arii adresate cuiva, în duete și chiar în concert: alegi un om sau un punct, îi trimiți fraza și aștepți să o primească. Sala simte că se întâmplă ceva între oameni.',
+    sign: 'În înregistrări, varianta din al doilea cerc sună cea mai vie și cea mai credibilă, fără să fie cea mai tare.',
+    need: 'O frază scurtă din aria ta și microfonul telefonului.',
+    avoid: 'Nu confunda al doilea cerc cu volumul mare. E vorba de direcție și de contact, nu de forță.',
+    steps: [
+      { art: 'stand', sec: 20, say: 'Alege o frază din aria ta, de cel mult zece cuvinte, pe care o știi pe de rost.', why: 'O frază scurtă și sigură îți lasă toată atenția pentru felul în care o trimiți.' },
+      { art: 'speak', sec: 0, pic: 'circle1', do: 'rec-1', say: 'Primul cerc: spune sau cântă fraza spre tine, cu privirea în jos, ca și cum ai vorbi singur. Înregistrează.', why: 'Simți cum e să fii închis în tine. Mulți cântăreți ajung aici din trac, fără să știe.' },
+      { art: 'speak', sec: 0, pic: 'circle3', do: 'rec-3', say: 'Al treilea cerc: trimite fraza spre toată lumea și spre nimeni anume, ca un anunț la gară. Înregistrează.', why: 'Simți cum e să împingi energia peste oameni. Sună tare, dar nimeni nu se simte vizat.' },
+      { art: 'pair', sec: 0, pic: 'circle2', do: 'rec-2', say: 'Al doilea cerc: trimite fraza unui singur om, la doi pași de tine, și așteaptă să o primească. Înregistrează.', why: 'Acesta e contactul adevărat. Ești deschis, trimiți și primești înapoi.', tip: 'Dacă ești singur, alege un obiect la nivelul ochilor și vorbește-i ca unui om.' },
+      { art: 'write', sec: 0, pic: 'playback', do: 'compare', say: 'Ascultă cele trei înregistrări. Pe care ai crede-o dacă ai fi în sală?', why: 'Urechea ta e cel mai bun judecător. Când auzi diferența, corpul o ține minte mai ușor.' },
+      { art: 'walk', sec: 40, say: 'Mergi prin cameră și spune fraza de trei ori, în al doilea cerc, de fiecare dată altui obiect.', why: 'Pe scenă te miști, iar contactul trebuie să rămână. Exersezi să-l muți de la un om la altul.' },
+    ],
+    ask: ['Ai simțit diferența dintre cele trei cercuri?', 'Ai ales din înregistrări varianta din al doilea cerc?', 'Ai păstrat contactul și în mers?'],
+  },
+  {
+    id: 'libret', title: 'Libretul pe de rost: reamintire, nu recitire',
+    src: 'reamintire activă și repetiție spațiată (Cepeda et al. 2006; Katz, Ando și Wiseheart 2021); memorarea prin sens (Noice și Noice 2006)',
+    why: 'Recitirea dă senzația că știi. Doar încercarea de a-ți aminti, fără text în față, fixează cu adevărat cuvintele. Iar dacă revii la ele tot mai rar, rămân luni, nu zile.',
+    helps: [
+      'să înveți textul ariei mai repede și să-l ții minte mai mult;',
+      'să poți porni de oriunde din arie, nu doar de la început;',
+      'să nu mai uiți textul pe scenă când apare tracul;',
+      'să știi exact când să repeți: azi, apoi după 1, 3, 7, 14 și 30 de zile.',
+    ],
+    skill: 'Reamintirea activă spațiată: îți scoți singur textul din memorie, pornind din locuri alese la întâmplare, la intervale tot mai mari.',
+    stage: 'Pe scenă tracul blochează textul învățat doar „la rând”. Textul pe care l-ai scos din memorie de multe ori, din puncte diferite, rezistă și sub presiune.',
+    sign: 'Ai spus corect cel puțin trei versuri din cinci fără să te uiți, pornind din locuri alese de aplicație.',
+    need: 'Textul ariei tale, scris sau copiat în telefon.',
+    avoid: 'Nu te uita la text înainte să încerci. Greșeala urmată de verificare te ajută mai mult decât recitirea.',
+    steps: [
+      { art: 'note', sec: 0, do: 'lib-text', say: 'Scrie sau lipește textul ariei, câte un vers pe rând. Aplicația îl ține minte.', why: 'Ai nevoie de text doar o dată. De aici încolo aplicația ți-l ascunde și te întreabă.' },
+      { art: 'speak', sec: 60, say: 'Citește tot textul o dată, cu voce tare, rar, gândindu-te la ce înseamnă fiecare vers.', why: 'Textul înțeles se ține minte mult mai bine decât un șir de silabe. Sensul e cârligul memoriei.' },
+      { art: 'think', sec: 0, pic: 'recall', do: 'lib-quiz', say: 'Aplicația îți arată doar începutul unui vers ales la întâmplare. Spune versul întreg, apoi verifică.', why: 'Încercarea de a-ți aminti e exercițiul. Pornind de oriunde, nu mai depinzi de versul dinainte.', tip: 'Răspunde cinstit: „nu încă” te ajută mai mult decât un „am știut” grăbit.' },
+      { art: 'write', sec: 0, do: 'lib-plan', say: 'Vezi când revii. Fiecare recapitulare reușită împinge următoarea mai departe în timp.', why: 'Repetiția la intervale tot mai mari e cel mai sigur mod de a ține un text luni de zile.' },
+    ],
+    ask: ['Ai încercat fiecare vers înainte să te uiți?', 'Ai știut cel puțin trei din cinci?', 'Știi ziua următoarei recapitulări?'],
+  },
+  {
+    id: 'expunere', title: 'Scara expunerii: tracul scade treaptă cu treaptă',
+    src: 'terapie cognitiv comportamentală și expunere gradată pentru tracul muzicienilor (Faur et al. 2022; Kenny 2011)',
+    why: 'Tracul nu dispare evitând scena, ci urcând spre ea în pași mici. Cânți pe o treaptă până când tracul scade, apoi urci una. Notezi cifrele ca să vezi progresul.',
+    helps: [
+      'să scazi tracul de audiție sau de concert, cu pași mici și siguri;',
+      'să afli ce gând te sperie de fapt și să-l verifici;',
+      'să cânți până la capăt, orice s-ar întâmpla pe drum;',
+      'să vezi pe cifre, de la o săptămână la alta, cum se micșorează tracul.',
+    ],
+    skill: 'Expunerea gradată: te apropii în trepte de situația care te sperie, rămâi pe fiecare până când tracul scade și verifici gândul care te sperie.',
+    stage: 'Ajungi la audiție sau la concert după ce ai cântat deja de multe ori sub presiune: filmat, în fața unui om, în fața câtorva. Scena nu mai e prima expunere.',
+    sign: 'Nota de trac de după e mai mică decât cea de dinainte sau mai mică decât data trecută pe aceeași treaptă.',
+    need: 'Aria ta și ce cere treapta de azi: telefonul pentru filmare sau un om care ascultă.',
+    avoid: 'Nu sări trei trepte deodată. Dacă tracul trece de 8, coboară o treaptă. Tracul foarte mare sau atacurile de panică se lucrează cu un specialist.',
+    steps: [
+      { art: 'stand', sec: 0, pic: 'audience', do: 'ladder', say: 'Alege treapta de azi. Rămâi pe ea până când tracul scade, apoi urci una.', why: 'Pașii mici fac expunerea suportabilă. O treaptă prea mare te face să eviți, iar evitarea crește tracul.' },
+      { art: 'think', sec: 0, do: 'trac-before', say: 'Gândindu-te la treapta de azi, cât de tare e tracul acum, de la 0 la 10?', why: 'Fără cifră nu vezi progresul. Tracul pare mereu la fel de mare, chiar când scade.' },
+      { art: 'note', sec: 0, do: 'fear', say: 'Ce te sperie exact? Scrie gândul într-o propoziție, apoi scrie ce s-ar întâmpla realist.', why: 'Gândul care sperie e de obicei exagerat: „dacă greșesc, s-a terminat”. Scris lângă varianta realistă, își pierde din putere.' },
+      { art: 'sit', sec: 60, do: 'pacer', say: 'Un minut de respirație lentă. Inspiri cât crește cercul, expiri cât scade.', why: 'Calmezi corpul cât să poți cânta, nu ca să fugi de trac. Tracul poate rămâne; tu cânți oricum.' },
+      { art: 'speak', sec: 0, pic: 'audience', say: 'Cântă aria pe treapta aleasă, de la cap la coadă, fără să te oprești, orice ar fi.', why: 'Să mergi mai departe după o greșeală e abilitatea cea mai importantă pe scenă. Aici o exersezi pe bune.' },
+      { art: 'write', sec: 0, do: 'trac-after', say: 'Cât e tracul acum, de la 0 la 10? S-a întâmplat ce te temeai?', why: 'Compari cifrele și verifici gândul. De cele mai multe ori, ce te speria nu s-a întâmplat sau n-a fost grav.' },
+    ],
+    ask: ['Ai cântat până la capăt fără să te oprești?', 'A scăzut tracul față de început sau față de data trecută?', 'Ai verificat dacă s-a întâmplat ce te speria?'],
+  },
+  {
+    id: 'iesire', title: 'Ieșirea din rol: lași personajul pe scenă',
+    src: 'ieșirea din rol (Bailey și Dickinson 2016), practică din dramaterapie',
+    why: 'Un rol greu te poate urmări acasă: furia, tristețea sau neliniștea personajului rămân în corp. Câteva minute de ieșire din rol te întorc la tine.',
+    helps: [
+      'să nu duci acasă emoțiile grele ale personajului;',
+      'să revii la tine după o repetiție sau un spectacol intens;',
+      'să poți lucra roluri grele fără să te epuizezi;',
+      'să separi clar ce e al personajului și ce e al tău.',
+    ],
+    skill: 'Ieșirea din rol: te întorci conștient la propria identitate prin corp, voce și cuvinte, după ce ai jucat un personaj.',
+    stage: 'După o arie dramatică, după repetiția generală sau după spectacol: înainte să pleci din sală, îți iei înapoi numele, corpul și ziua de azi.',
+    sign: 'Respiri liniștit, te simți din nou tu, iar emoția personajului nu mai stă în corp.',
+    need: 'Cinci minute după o repetiție, un spectacol sau un exercițiu cu emoții puternice.',
+    avoid: 'Dacă o emoție nu trece nici după câteva ore sau te tulbură des, vorbește cu un specialist.',
+    steps: [
+      { art: 'stand', sec: 20, say: 'Spune cu voce tare numele tău, ziua de azi și locul în care ești.', why: 'Numele, data și locul te ancorează în realitate. Sunt lucrurile pe care personajul nu le are.' },
+      { art: 'release', sec: 30, pic: 'shake', say: 'Scutură mâinile, umerii și picioarele, ca după un antrenament. Lasă corpul să-și revină la forma lui.', why: 'Personajul are o postură și o încordare a lui. Le scuturi ca să se întoarcă ale tale.' },
+      { art: 'note', sec: 0, do: 'diffs', say: 'Numește trei lucruri care sunt ale personajului, nu ale tale. De exemplu: el e gelos, eu nu.', why: 'Când spui clar diferența, mintea închide rolul. Emoția rămâne a lui, nu a ta.' },
+      { art: 'breath', sec: 30, say: 'Trei respirații lente. La fiecare expirație lași o parte din personaj pe scenă.', why: 'Expirația lungă calmează corpul după efortul emoțional. Imaginea te ajută să închizi rolul.' },
+      { art: 'walk', sec: 30, pic: 'derole', say: 'Fă ceva obișnuit și al tău: bea apă, uită-te pe fereastră, gândește-te ce mănânci diseară.', why: 'Un gest banal din viața ta e cel mai rapid drum înapoi. Corpul înțelege că spectacolul s-a terminat.' },
+    ],
+    ask: ['Ai spus numele, ziua și locul cu voce tare?', 'Ai găsit trei diferențe între tine și personaj?', 'Te simți din nou tu?'],
   },
 ];
 

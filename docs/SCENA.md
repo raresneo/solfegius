@@ -64,3 +64,7 @@ Fiecare exercițiu ghidat spune pe ecranul de început „Acest exercițiu te aj
 Toate desenele au acum poză cu Rareș, în afară de punctul luminos (acolo ecranul întunecat e exercițiul). Peste pozele de respirație, scanare, cercuri și metronom rămâne mișcarea animată. Șase pași au poză proprie (`pic`): privirea pentru „vino lângă mine”, „pleacă”, „iartă-mă”, graba la geantă, bucuria la ușă și nota cântată în efort.
 
 Ce completează cartea și ce urmează în aplicație: [CERCETARE.md](CERCETARE.md).
+
+### Din cercetare: valul 1 (v0.3.5)
+
+Șase exerciții ghidate noi, după cele 12 din carte, alese din `docs/CERCETARE.md` (câmpul `src` în loc de `ex`): respirația de scenă (6 pe minut și rutina de 4 minute), monologul interior pe interludiu, al doilea cerc, libretul pe de rost prin reamintire spațiată, scara expunerii pentru trac și ieșirea din rol. Unelte noi în `gdo.ts`: nota de trac 0–10 înainte și după, ghidul de respirație 4 + 6 secunde cu vibrație, marcarea schimbărilor din muzică și gândul personajului pe fiecare, trei înregistrări (primul, al treilea și al doilea cerc) cu ascultare și alegere, textul libretului (`solfegius.scena.libret`), ecranul negru cu începutul versului și recapitulările în zilele 1, 3, 7, 14, 30, scara de 8 trepte cu treapta propusă, gândul care sperie lângă varianta realistă, diferențele dintre tine și personaj. Logica fără DOM e în `gcheck.ts` (testată).

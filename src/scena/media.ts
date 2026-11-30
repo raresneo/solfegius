@@ -10,7 +10,11 @@ export const FOTO_ARTS: readonly ArtName[] = [
 ];
 
 /** Poze proprii pentru câțiva pași (câmpul pic din pas): privirea pentru fiecare gând, graba, bucuria, nota în efort. */
-export const FOTO_PICS = ['pair-vino', 'pair-pleaca', 'pair-iarta', 'bag-rush', 'door-friend', 'push-sing'] as const;
+export const FOTO_PICS = [
+  'pair-vino', 'pair-pleaca', 'pair-iarta', 'bag-rush', 'door-friend', 'push-sing',
+  // exercițiile din cercetare
+  'straw', 'sing-start', 'interlude', 'circle1', 'circle2', 'circle3', 'playback', 'recall', 'audience', 'shake', 'derole',
+] as const;
 
 export const FOTO: readonly string[] = [...FOTO_ARTS, ...FOTO_PICS];
 
