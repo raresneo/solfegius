@@ -1,0 +1,44 @@
+name: media
+# Vocea lui Rareș (ElevenLabs) și pozele (Higgsfield) pentru „Începe aici”.
+# Pornește manual (Actions › media › Run workflow) sau când se schimbă media/cerere.txt pe o ramură.
+on:
+  workflow_dispatch:
+    inputs:
+      refa:
+        description: 'Reface toate clipurile de voce (1 = da)'
+        required: false
+        default: '0'
+  push:
+    branches-ignore: [main]
+    paths: ['media/cerere.txt']
+permissions:
+  contents: write
+concurrency:
+  group: media-${{ github.ref }}
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instrumente
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends webp
+      - name: Pozele (Higgsfield)
+        run: node scripts/foto.ts
+      - name: Vocea (ElevenLabs)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          REFA: ${{ github.event.inputs.refa }}
+        run: node scripts/voce.ts
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in public/voce public/foto; do if [ -d "$d" ]; then git add "$d"; fi; done
+          if git diff --cached --quiet; then echo "nimic nou"; exit 0; fi
+          git commit -m "media: vocea lui Rareș și pozele pentru Începe aici"
+          git push origin HEAD:${{ github.ref_name }}

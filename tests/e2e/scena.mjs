@@ -27,6 +27,17 @@ function speechWav(seconds = 30, sr = 48000) {
   return buf;
 }
 
+/** WAV mono scurt: un ton, ca un clip de voce de test. */
+function toneWav(seconds = 1.2, sr = 16000) {
+  const n = Math.round(seconds * sr);
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(sr, 24);
+  buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(0.2 * 32767 * Math.sin((2 * Math.PI * 220 * i) / sr)), 44 + i * 2);
+  return buf;
+}
+
 const server = createServer((req, res) => {
   let p = decodeURIComponent((req.url ?? '/').split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -46,7 +57,8 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, de
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+// Media lipsă (poze, voce încă negenerate) nu e o eroare: aplicația cade pe desen și pe vocea telefonului.
+page.on('console', (m) => { if (m.type() === 'error' && !/\/(voce|foto)\//.test(m.location()?.url ?? '')) errors.push(m.text()); });
 const results = [];
 const step = async (name, fn) => {
   try { await fn(); results.push(`✔ ${name}`); } catch (e) { results.push(`✘ ${name}: ${e.message.split('\n')[0]}`); }
@@ -246,14 +258,19 @@ await step('catalog: căutare și filtru', async () => {
 });
 
 await step('începe aici: 12 exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
+  await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
   await page.goto(base + '#/scena');
   await page.locator('a.g-start').click();
   await page.locator('.g-row').first().waitFor();
   if ((await page.locator('.g-row').count()) !== 12) throw new Error('nu sunt 12 exerciții ghidate');
   await page.locator('.g-row').first().click();
   await page.getByText('Începe ghidat').click();
-  await page.locator('.g-art-wrap svg').waitFor();
+  await page.locator('.g-art-wrap .g-art').waitFor();
   await page.getByText('Pasul 1 din').waitFor();
+  if (existsSync(join(DIST, 'foto/stand.webp'))) {
+    await page.locator('.g-art-wrap .g-art.has-foto img').waitFor({ timeout: 5000 });
+    if (!(await page.locator('.g-art-wrap img').evaluate((im) => im.complete && im.naturalWidth > 0))) throw new Error('poza pasului nu s-a încărcat');
+  }
   if (await page.locator('.tabbar').isVisible()) throw new Error('bara de jos ar trebui ascunsă');
   const t1 = await page.locator('.g-player .st-ring b').textContent();
   await page.waitForTimeout(2300);
@@ -269,6 +286,39 @@ await step('începe aici: 12 exerciții ghidate, desen, pași cu cronometru, pâ
   if ((await page.locator('.result .score').textContent()) !== '100%') throw new Error('scor greșit');
   await page.goto(base + '#/scena/ex/P1-VI-02');
   await page.locator('a.g-link').waitFor();
+});
+
+await step('vocea lui Rareș: întâi se aude clipul pasului, apoi pornește cronometrul; fără poză rămâne desenul', async () => {
+  const { GUIDED } = await import('../../src/scena/guided.ts');
+  const { sayHash } = await import('../../src/scena/media.ts');
+  const clips = GUIDED.flatMap((g) => g.steps.map((s) => sayHash(s.say)));
+  let asked = 0;
+  await page.route('**/voce/index.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ voice: 'Vocea de test', clips }) }));
+  await page.route('**/voce/*.mp3', (r) => { asked++; return r.fulfill({ contentType: 'audio/wav', body: toneWav() }); });
+  await page.route('**/foto/*.webp', (r) => r.fulfill({ status: 404, body: '' }));
+  try {
+    await page.evaluate(() => localStorage.removeItem('solfegius.scena.voce'));
+    await page.goto(base + '#/scena/ghid/corp-liber');
+    await page.reload();
+    await page.getByText('Vocea: Vocea de test').waitFor({ timeout: 5000 });
+    await page.getByText('Începe ghidat').click();
+    await page.getByText('Ascultă instrucțiunea…').waitFor();
+    const ringText = () => page.locator('.g-player .st-ring b').textContent();
+    const t1 = await ringText();
+    await page.waitForTimeout(500);
+    if ((await ringText()) !== t1) throw new Error('cronometrul a pornit înainte să se termine vocea');
+    await page.waitForFunction((t) => document.querySelector('.g-player .st-ring b')?.textContent !== t, t1, { timeout: 9000 });
+    if (asked < 1) throw new Error('clipul de voce nu a fost cerut');
+    if (!(await page.locator('.g-art-wrap .g-art svg').isVisible())) throw new Error('fără poză, desenul de rezervă nu apare');
+    await page.getByText('Voce: pornită').waitFor();
+    await page.screenshot({ path: `${SHOTS}/s14-voce-rares.png` });
+    await page.getByText('❚❚ Pauză').click();
+  } finally {
+    await page.unroute('**/voce/index.json');
+    await page.unroute('**/voce/*.mp3');
+    await page.unroute('**/foto/*.webp');
+    await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
+  }
 });
 
 await step('toaleta actorului: 5 exerciții la rând, până la final', async () => {

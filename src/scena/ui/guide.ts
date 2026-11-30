@@ -14,19 +14,27 @@ import type { Metro } from './kit.ts';
 import { nn, seg } from './modes.ts';
 import { scResult } from './views.ts';
 import type { ScenaCtx } from './views.ts';
-import { roVoice, setVoice, speak, voiceAvailable, voiceOn, warmVoices } from './voice.ts';
+import { recordedVoice, roVoice, setVoice, speak, voiceAvailable, voiceOn, warmVoices } from './voice.ts';
 
 const noop = (): void => undefined;
 const minutes = (g: Guided): number => Math.max(1, Math.round(totalSec(g) / 60));
 const voiceLabel = (): string => (voiceOn() ? 'Voce: pornită' : 'Voce: oprită');
 
-function voiceNote(): HTMLElement | null {
-  if (!voiceAvailable()) return h('p', { class: 'muted small' }, 'Browserul nu poate citi cu voce: urmezi textul mare și semnalul sonor.');
-  if (!roVoice() && !voiceOn()) {
-    return h('p', { class: 'muted small' },
-      'Nu găsesc încă o voce în română pe dispozitiv, așa că urmezi textul și semnalul sonor. Pe iPhone o adaugi din Setări › Accesibilitate › Conținut vorbit › Voci › Română.');
-  }
-  return null;
+/** Ce voce citește instrucțiunile. Se actualizează după ce se încarcă lista clipurilor înregistrate. */
+function voiceNote(): HTMLElement {
+  const p = h('p', { class: 'muted small g-voice-note' });
+  const paint = () => {
+    const rec = recordedVoice();
+    if (rec && voiceOn()) p.textContent = `🎙 Vocea: ${rec}. Ascultă instrucțiunea, apoi fă.`;
+    else if (!voiceAvailable()) p.textContent = 'Browserul nu poate citi cu voce: urmezi textul mare și semnalul sonor.';
+    else if (!roVoice() && !voiceOn()) {
+      p.textContent = 'Nu găsesc încă o voce în română pe dispozitiv, așa că urmezi textul și semnalul sonor. Pe iPhone o adaugi din Setări › Accesibilitate › Conținut vorbit › Voci › Română.';
+    } else p.textContent = '';
+    p.hidden = !p.textContent;
+  };
+  paint();
+  void warmVoices().then(paint);
+  return p;
 }
 
 /** Lista celor 12 exerciții ghidate, în ordinea în care le faci. */

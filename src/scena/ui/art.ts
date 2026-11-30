@@ -1,6 +1,8 @@
-// Ilustrațiile pașilor ghidați: desene SVG în cod, animate din CSS (respirație, cercuri, pași, metronom). Fără imagini generate.
+// Ilustrațiile pașilor ghidați. Pozele cu Rareș arată postura (public/foto); desenele SVG din cod, animate din CSS,
+// arată mișcarea (respirație, cercuri, scanare, metronom) și rămân de rezervă când poza lipsește sau nu se încarcă.
 import { h } from '../../ui/dom.ts';
 import type { ArtName } from '../guided.ts';
+import { fotoSrc, hasFoto } from '../media.ts';
 
 const GROUND = '<path class="gr" d="M46 150h108"/>';
 const head = (x: number, y: number, r = 12): string => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
@@ -72,11 +74,21 @@ const SVG: Record<ArtName, string> = {
     '<path class="ln ok a-pop" d="M74 118l12 12 26-28"/><g class="ln a-write"><path d="M146 120l22-54 10 4-22 54-12 7z"/></g>',
 };
 
-/** Ilustrația unui pas; bpm dă viteza pendulului la metronom. */
+/** Ilustrația unui pas: poza, dacă există, altfel desenul; bpm dă viteza pendulului la metronom. */
 export function art(name: ArtName, bpm?: number): HTMLElement {
-  return h('div', {
+  const el = h('div', {
     class: `g-art art-${name}`,
     style: bpm ? `--beat:${(60 / bpm).toFixed(3)}s` : null,
     html: `<svg viewBox="0 0 200 170" aria-hidden="true">${SVG[name]}</svg>`,
   });
+  if (hasFoto(name)) {
+    const img = h('img', { src: fotoSrc(name), alt: '', decoding: 'async', draggable: 'false' });
+    img.addEventListener('error', () => {
+      el.classList.remove('has-foto');
+      img.remove();
+    });
+    el.classList.add('has-foto');
+    el.prepend(img);
+  }
+  return el;
 }
