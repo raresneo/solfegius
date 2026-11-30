@@ -19,7 +19,8 @@ import { runQuiz } from './ui/exercises/quiz.ts';
 import { runCards } from './ui/exercises/cards.ts';
 import { runDictation } from './ui/exercises/dictation.ts';
 import { clearScena, renderScena, scenaFocus, scenaHomeCard, scenaStats } from './scena/index.ts';
-import { renderVoce, voceFocus, voceHomeCard } from './voce/index.ts';
+import { clearVoce, renderVoce, voceFocus, voceHomeCard, voceStats } from './voce/index.ts';
+import { auzFocus, auzHomeCard, auzStats, clearAuz, renderAuz } from './auz/index.ts';
 
 const state = load();
 const app = document.getElementById('app') as HTMLElement;
@@ -134,6 +135,8 @@ function viewHome(): void {
     h('div', { class: 'skills' }, SKILLS.map((sk, i) => skillCard(sk, i))),
     h('div', { class: 'sec-head' }, h('h2', {}, 'Vocea · antrenor adaptiv'), h('a', { href: '#/voce', class: 'link' }, 'Vocea ›')),
     voceHomeCard(),
+    h('div', { class: 'sec-head' }, h('h2', {}, 'Auzul · antrenor adaptiv'), h('a', { href: '#/auz', class: 'link' }, 'Auzul ›')),
+    auzHomeCard(),
     h('div', { class: 'sec-head' }, h('h2', {}, 'Scena · artistul liric'), h('a', { href: '#/scena', class: 'link' }, 'Scena ›')),
     scenaHomeCard(state),
   );
@@ -400,6 +403,8 @@ function viewProgress(): void {
   const cards = Object.entries(state.srs).filter(([k]) => k.startsWith('card:'));
   const cardsKnown = cards.filter(([, c]) => c.box >= 3).length;
   const sc = scenaStats(state);
+  const vo = voceStats();
+  const au = auzStats();
   app.replaceChildren(
     h('h1', {}, 'Progres'),
     h('div', { class: 'stats' },
@@ -409,6 +414,8 @@ function viewProgress(): void {
       h('div', { class: 'stat' }, h('b', {}, `${mastered}/${notes.length}`), h('span', {}, 'note stăpânite')),
       h('div', { class: 'stat' }, h('b', {}, `${cardsKnown}/${cards.length}`), h('span', {}, 'fișe știute')),
       h('div', { class: 'stat' }, h('b', {}, `${sc.done}/${sc.total}`), h('span', {}, 'exerciții de scenă')),
+      h('a', { class: 'stat', href: '#/voce' }, h('b', {}, vo.placed || vo.sessions ? `V${vo.level} · ±${vo.tol}` : '–'), h('span', {}, 'nivel vocal, cenți')),
+      h('a', { class: 'stat', href: '#/auz' }, h('b', {}, au.started ? `E${au.level} · ${Math.round(au.acc * 100)}%` : '–'), h('span', {}, 'nivel de auz, corecte')),
     ),
     h('ul', { class: 'lessons' }, ls.map((l) => h('li', {}, h('a', { href: `#/lectie/${l.id}`, class: 'lesson-row' }, h('span', { class: 'num' }, l.num), h('span', { class: 'lt' }, l.title), badge(l))))),
     h('p', { class: 'muted small' }, 'Progresul stă doar pe acest dispozitiv.'),
@@ -416,6 +423,8 @@ function viewProgress(): void {
       if (confirm('Ștergi tot progresul de pe acest dispozitiv?')) {
         localStorage.removeItem('solfegius.v1');
         clearScena();
+        clearVoce();
+        clearAuz();
         location.reload();
       }
     } }, 'Resetează progresul'),
@@ -428,6 +437,7 @@ const TABS: { id: string; href: string; label: string; icon: IconName }[] = [
   { id: 'azi', href: '#/', label: 'Azi', icon: 'play' },
   { id: 'parcurs', href: '#/parcurs', label: 'Parcurs', icon: 'route' },
   { id: 'voce', href: '#/voce', label: 'Voce', icon: 'mic' },
+  { id: 'auz', href: '#/auz', label: 'Auz', icon: 'wave' },
   { id: 'scena', href: '#/scena', label: 'Scenă', icon: 'mask' },
   { id: 'progres', href: '#/progres', label: 'Progres', icon: 'bars' },
 ];
@@ -442,6 +452,7 @@ function tabFor(parts: string[]): string {
   const section = parts[0];
   if (section === 'scena') return scenaFocus(parts.slice(1)) ? '' : 'scena';
   if (section === 'voce') return voceFocus(parts.slice(1)) ? '' : 'voce';
+  if (section === 'auz') return auzFocus(parts.slice(1)) ? '' : 'auz';
   if (section === 'parcurs' || section === 'lectie') return 'parcurs';
   if (section === 'progres') return 'progres';
   if (section === 'ex' || section === 'antrenament') return '';
@@ -455,6 +466,10 @@ function render(parts: string[]): void {
   if (parts[0] === 'progres') return viewProgress();
   if (parts[0] === 'parcurs') return viewPath();
   if (parts[0] === 'abilitate' && parts[1]) return viewSkill(parts[1]);
+  if (parts[0] === 'auz') {
+    cleanup = renderAuz({ app, state, save: () => save(state) }, parts.slice(1));
+    return;
+  }
   if (parts[0] === 'voce') {
     cleanup = renderVoce({ app, state, save: () => save(state) }, parts.slice(1));
     return;

@@ -78,7 +78,7 @@ await step('azi: cardul Scenei, cele 7 abilități neatinse, tab-ul Scenă', asy
   if (skills !== 7) throw new Error(`sunt ${skills} abilități, nu 7`);
   const items = await page.locator('.st-home li').count();
   if (items !== 5) throw new Error(`toaleta are ${items} exerciții, nu 5`);
-  if ((await page.locator('.tabbar a').count()) !== 5) throw new Error('bara de jos nu are 5 tab-uri');
+  if ((await page.locator('.tabbar a').count()) !== 6) throw new Error('bara de jos nu are 6 tab-uri');
   await page.locator('.st-home').scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/s01-azi-scena.png` });
