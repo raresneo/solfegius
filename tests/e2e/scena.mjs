@@ -257,12 +257,12 @@ await step('catalog: căutare și filtru', async () => {
   if (n < 2) throw new Error(`${n} rezultate pentru „broș”`);
 });
 
-await step('începe aici: 18 exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
+await step('începe aici: 24 de exerciții ghidate, desen, pași cu cronometru, până la rezultat', async () => {
   await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
   await page.goto(base + '#/scena');
   await page.locator('a.g-start').click();
   await page.locator('.g-row').first().waitFor();
-  if ((await page.locator('.g-row').count()) !== 18) throw new Error('nu sunt 18 exerciții ghidate');
+  if ((await page.locator('.g-row').count()) !== 24) throw new Error('nu sunt 24 de exerciții ghidate');
   await page.locator('.g-sec', { hasText: 'Din cercetare' }).waitFor();
   await page.locator('.g-row').first().click();
   await page.locator('.g-helps li').first().waitFor();

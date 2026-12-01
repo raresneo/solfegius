@@ -182,12 +182,13 @@ test('export Markdown: rolul și jurnalul', () => {
   assert.match(j, /## 2026-11-25 · Viața unui stejar \(P1-IV-17\)\n\n\*\*Ce vezi\?\*\*\n\nUn stejar bătrân\./);
 });
 
-test('începe aici: 12 exerciții din carte și 6 din cercetare, cu pași clari, desen cunoscut și timp', async () => {
+test('începe aici: 18 exerciții din carte și 6 din cercetare, cu pași clari, desen cunoscut și timp', async () => {
   const { GUIDED, ARTS, totalSec } = await import('../src/scena/guided.ts');
   const { exById } = await import('../src/scena/catalog.ts');
-  assert.equal(GUIDED.length, 18);
-  assert.equal(new Set(GUIDED.map((g) => g.id)).size, 18, 'id-uri unice');
-  assert.equal(GUIDED.filter((g) => g.ex).length, 12, 'din carte');
+  assert.equal(GUIDED.length, 24);
+  assert.equal(new Set(GUIDED.map((g) => g.id)).size, 24, 'id-uri unice');
+  assert.equal(GUIDED.filter((g) => g.ex).length, 18, 'din carte');
+  assert.equal(new Set(GUIDED.filter((g) => g.ex).map((g) => g.ex)).size, 18, 'fiecare exercițiu din carte e desfăcut o singură dată');
   assert.equal(GUIDED.filter((g) => g.src).length, 6, 'din cercetare');
   const firstSrc = GUIDED.findIndex((g) => g.src);
   assert.ok(GUIDED.slice(firstSrc).every((g) => g.src), 'cele din cercetare vin după cele din carte');

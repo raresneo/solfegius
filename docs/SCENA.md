@@ -47,7 +47,7 @@ Progresul intră în seria de zile și în ecranul Progres. Totul rămâne pe te
 
 ## Începe aici (exerciții ghidate)
 
-12 exerciții din carte desfăcute pentru începători (`src/scena/guided.ts`): corpul liber, pianul, punctul luminos, cercurile atenției, numărarea banilor, „dacă” magic, situațiile propuse, filmul interior, memoria simțurilor, comunicarea fără cuvinte, bucăți și sarcini, tempo-ritmul. Fiecare pas are o instrucțiune scurtă, un desen SVG animat (`ui/art.ts`, desenat în cod), timpul lui și, unde trebuie, metronom. Instrucțiunea e citită cu vocea în română a telefonului (`ui/voice.ts`, Web Speech, pe dispozitiv); fără voce în română rămân textul și semnalul sonor. Scorul intră în progres sub `scena/G-<id>`.
+Primele 12 exerciții din carte desfăcute pentru începători (`src/scena/guided.ts`; alte 6 au venit în v0.6.0, vezi mai jos): corpul liber, pianul, punctul luminos, cercurile atenției, numărarea banilor, „dacă” magic, situațiile propuse, filmul interior, memoria simțurilor, comunicarea fără cuvinte, bucăți și sarcini, tempo-ritmul. Fiecare pas are o instrucțiune scurtă, un desen SVG animat (`ui/art.ts`, desenat în cod), timpul lui și, unde trebuie, metronom. Instrucțiunea e citită cu vocea în română a telefonului (`ui/voice.ts`, Web Speech, pe dispozitiv); fără voce în română rămân textul și semnalul sonor. Scorul intră în progres sub `scena/G-<id>`.
 
 ### Vocea lui Rareș și pozele (v0.3.3)
 
@@ -68,3 +68,20 @@ Ce completează cartea și ce urmează în aplicație: [CERCETARE.md](CERCETARE.
 ### Din cercetare: valul 1 (v0.3.5)
 
 Șase exerciții ghidate noi, după cele 12 din carte, alese din `docs/CERCETARE.md` (câmpul `src` în loc de `ex`): respirația de scenă (6 pe minut și rutina de 4 minute), monologul interior pe interludiu, al doilea cerc, libretul pe de rost prin reamintire spațiată, scara expunerii pentru trac și ieșirea din rol. Unelte noi în `gdo.ts`: nota de trac 0–10 înainte și după, ghidul de respirație 4 + 6 secunde cu vibrație, marcarea schimbărilor din muzică și gândul personajului pe fiecare, trei înregistrări (primul, al treilea și al doilea cerc) cu ascultare și alegere, textul libretului (`solfegius.scena.libret`), ecranul negru cu începutul versului și recapitulările în zilele 1, 3, 7, 14, 30, scara de 8 trepte cu treapta propusă, gândul care sperie lângă varianta realistă, diferențele dintre tine și personaj. Logica fără DOM e în `gcheck.ts` (testată).
+
+### Din carte: valul 2 (v0.6.0)
+
+Șase exerciții ghidate noi, din capitole care nu aveau niciunul. Stau între primele 12 din carte și cele din cercetare, deci „Începe aici” are acum 18 din carte și 6 din cercetare. Fiecare are unealta lui (`src/scena/ui/gdo2.ts`, verificările în `src/scena/gcheck2.ts`):
+
+| Exercițiu | Din carte | Unealta |
+| :-- | :-- | :-- |
+| Imaginația: din privitor devii participant | P1-IV-14, cap. IV | `lens`: în care dintre cele trei feluri ai putut face ceva; ține minte de câte ori ai ajuns „înăuntru” |
+| Linia neîntreruptă | P1-XIII-02, cap. XIII | `line-a`, `line-b`: microfonul desenează fraza, numără opririle de peste 0,25 s și compară varianta separată cu cea legată |
+| Supratema | P1-XV-01, cap. XV | `super`: respinge stările, cere un verb; `serve`: bucățile (din „Bucăți și sarcini”) care duc sau nu spre supratemă |
+| Mercurul | P2-IV-05, Plastica | `flow`: picătura trece prin cinci încheieturi, 8 secunde pe drum; numeri întreruperile și compari cu data trecută |
+| Vocalele | P2-V-06, Dicțiunea și canto | `vowels`: aceeași notă pe a, e, i, o, u; arată vocala care coboară cu peste 15 cenți sau slăbește cu peste 4 dB |
+| Perspectiva | P2-VII-02, cap. VII | `dose`: cât dai în fiecare bucată, de la 1 la 5; cere un singur vârf, care să nu fie prima bucată |
+
+Uneltele cu microfon folosesc același detector ca antrenorul de voce (`src/voce/live.ts`). Nu sunt poze noi: pașii refolosesc pozele existente. Clipurile de voce pentru cei 37 de pași noi se generează cu `media.yml` (aproximativ 3.200 de caractere ElevenLabs).
+
+Vocalele și linia sunt legate și din tab-ul Voce, la „Din carte, pentru voce”. Teste: `tests/carte2.test.ts` și `tests/e2e/carte.mjs`.

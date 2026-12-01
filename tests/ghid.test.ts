@@ -23,14 +23,14 @@ test('fiecare pas are „de ce”, diferit de instrucțiune și încheiat cu pun
       assert.match(s.why, /[.!?]$/);
     }
   }
-  assert.equal(n, 66 + 33, '66 din carte, 33 din cercetare');
+  assert.equal(n, 66 + 37 + 33, '66 din primul val din carte, 37 din al doilea, 33 din cercetare');
 });
 
 test('uneltele interactive: toate sunt folosite, perechile stau în același exercițiu și în ordine', () => {
   const where = new Map<string, string[]>();
   for (const g of GUIDED) for (const s of g.steps) if (s.do) where.set(s.do, [...(where.get(s.do) ?? []), g.id]);
   assert.deepEqual([...where.keys()].sort(), [...DO_KINDS].sort());
-  const pairs: [string, string][] = [['watch-real', 'watch-mime'], ['ease-effort', 'ease-free'], ['trac-before', 'trac-after'], ['marks', 'thoughts'], ['rec-1', 'compare'], ['lib-text', 'lib-quiz']];
+  const pairs: [string, string][] = [['watch-real', 'watch-mime'], ['ease-effort', 'ease-free'], ['trac-before', 'trac-after'], ['marks', 'thoughts'], ['rec-1', 'compare'], ['lib-text', 'lib-quiz'], ['line-a', 'line-b'], ['super', 'serve']];
   for (const g of GUIDED) {
     const ks = g.steps.map((s) => s.do);
     for (const [a, b] of pairs) {
@@ -38,7 +38,7 @@ test('uneltele interactive: toate sunt folosite, perechile stau în același exe
       assert.ok(ks.indexOf(a as never) >= 0 && ks.indexOf(a as never) < ks.indexOf(b as never), `${g.id}: ${a} înainte de ${b}`);
     }
   }
-  const once = ['tension', 'returns', 'count5', 'verbs', 'key', 'guess', 'ladder', 'lib-plan'];
+  const once = ['tension', 'returns', 'count5', 'verbs', 'key', 'guess', 'ladder', 'lib-plan', 'lens', 'line-a', 'line-b', 'super', 'serve', 'flow', 'vowels', 'dose'];
   for (const k of once) assert.equal(where.get(k)?.length, 1, `${k} apare o singură dată`);
   const banii = GUIDED.find((g) => g.id === 'banii')!;
   for (const s of banii.steps) if (s.do?.startsWith('watch')) assert.equal(s.sec, 0, 'cronometrul tău decide cât durează');

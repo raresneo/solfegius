@@ -138,6 +138,12 @@ function hub(c: VoceCtx): () => void {
       item('#/auz/canta', 'Cântă din auz', 'Cadență, apoi treapta cerută, fără notă de referință. Din antrenorul de auz.', null)),
     h('p', { class: 'vc-safe small' }, `Sesiuni scurte, 5–10 minute. Te oprești la durere, zgâriere sau răgușeală. Încheie cu un minut de „mmm” sau pe pai. Azi: ${loadMin} min.`),
     p.placed ? h('p', { class: 'small' }, h('a', { class: 'link', href: '#/voce/plasare' }, 'Refă testul de plasare ›')) : null,
+    ...(hl === 'raguseala' ? [] : [
+      h('h2', { class: 'vc-h2' }, 'Din carte, pentru voce'),
+      h('div', { class: 'vc-book' },
+        h('a', { class: 'btn', href: '#/scena/ghid/vocale' }, 'Vocalele: aceeași notă, cinci culori ›'),
+        h('a', { class: 'btn', href: '#/scena/ghid/linie' }, 'Linia neîntreruptă: din note faci o frază ›')),
+    ]),
     h('h2', { class: 'vc-h2' }, 'Istoric'),
     history(p),
   ].filter((x): x is HTMLElement => !!x));

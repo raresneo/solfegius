@@ -100,3 +100,7 @@
 
 .vc-up { border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08); }
 .vc-up p { margin: 0 0 10px; }
+
+/* Exercițiile de voce din Stanislavski, legate din hub */
+.vc-book { display: grid; gap: 8px; margin-bottom: 6px; }
+.vc-book .btn { text-align: left; justify-content: flex-start; white-space: normal; }
