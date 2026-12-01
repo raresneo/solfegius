@@ -5,10 +5,14 @@ import { markPracticed, recordBest } from '../ui/store.ts';
 import type { State } from '../ui/store.ts';
 import { haptic, toast } from '../scena/ui/fx.ts';
 import { seg } from '../scena/ui/modes.ts';
-import { LEVELS, adapt, levelOf, median, midiName, placeLevel, roots } from './analysis.ts';
+import { LEVELS, adapt, levelOf, median, midiName, placeLevel, roots, toFrames, vibrato } from './analysis.ts';
+import type { Vibrato } from './analysis.ts';
 import { Live } from './live.ts';
 import { messaRunner, noteRunner, rangeRunner, scaleRunner } from './run.ts';
 import type { Runner } from './run.ts';
+import { helpCard, takeRunner } from './tech.ts';
+import type { TakeResult } from './tech.ts';
+import { VIB_TITLE, breath, breathVerdict, glide, glideVerdict, helpFor, release, releaseVerdict, shortNotes, staccatoVerdict, vibKind, vibText } from './tehnici.ts';
 import { VOICE_KEY, addLoad, addVibrato, dayKey, loadVoice, logSession, minTolFor, saveVoice, setLevel, todayHealth } from './store.ts';
 import type { Health, Session, VoiceProfile } from './store.ts';
 
@@ -21,7 +25,7 @@ export interface VoceCtx {
 const noop = (): void => undefined;
 /** După atâtea minute de cântat azi, recomandăm pauză. */
 const LOAD_MIN = 10;
-const EXERCISES = ['plasare', 'ambitus', 'nota', 'vocaliza', 'messa', 'agilitate'];
+const EXERCISES = ['plasare', 'ambitus', 'nota', 'vocaliza', 'messa', 'agilitate', 'vibrato', 'sirena', 'staccato', 'suflu'];
 
 /** Exercițiile ascund bara de jos (mod concentrat). */
 export const voceFocus = (parts: string[]): boolean => EXERCISES.includes(parts[0] ?? '');
@@ -136,6 +140,12 @@ function hub(c: VoceCtx): () => void {
       item('#/voce/messa', 'Messa di voce', 'Piano, crescendo, decrescendo pe aceeași notă, fără să muți intonația.', 'messa', !L.messa),
       item('#/voce/agilitate', 'Agilitate', 'Note rapide, legate, cromatic și arpegii largi.', 'agilitate', !L.agility),
       item('#/auz/canta', 'Cântă din auz', 'Cadență, apoi treapta cerută, fără notă de referință. Din antrenorul de auz.', null)),
+    h('h2', { class: 'vc-h2' }, 'Tehnică vocală'),
+    h('ol', { class: 'vc-list' },
+      item('#/voce/vibrato', 'Vibrato natural', 'Cât de repede și cât de larg oscilează nota ta. Îl lași să apară, nu îl fabrici.', 'vibrato'),
+      item('#/voce/sirena', 'Sirena', 'Aluneci de jos în sus și înapoi: leagă registrele și arată unde sare vocea.', 'sirena'),
+      item('#/voce/staccato', 'Atacul curat', 'Cinci note scurte pe aceeași înălțime: pornești nota direct, fără lovitură din gât.', 'staccato'),
+      item('#/voce/suflu', 'Suflul lung', 'O notă ținută cât e comod: aer egal, volum egal, câte secunde.', 'suflu')),
     h('p', { class: 'vc-safe small' }, `Sesiuni scurte, 5–10 minute. Te oprești la durere, zgâriere sau răgușeală. Încheie cu un minut de „mmm” sau pe pai. Azi: ${loadMin} min.`),
     p.placed ? h('p', { class: 'small' }, h('a', { class: 'link', href: '#/voce/plasare' }, 'Refă testul de plasare ›')) : null,
     ...(hl === 'raguseala' ? [] : [
@@ -161,7 +171,7 @@ function history(p: VoiceProfile): HTMLElement {
     notes.length >= 4 ? h('p', {}, `Abaterea tipică pe nota ținută: la început ${Math.round(early)} cenți, acum ${Math.round(late)}${late < early ? ' ✓' : ''}.`) : null,
     vib.length >= 3 ? h('p', {}, `Vibrato-ul tău de obicei: ${median(vib.map((v) => v.rate)).toFixed(1)} oscilații pe secundă, ±${Math.round(median(vib.map((v) => v.extent)))} cenți.`) : null,
     h('ul', { class: 'vc-sess' }, p.sessions.slice(-6).reverse().map((s) => h('li', {},
-      h('span', {}, `${new Date(s.at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })} · ${({ nota: 'Nota ținută', vocaliza: 'Vocaliza', messa: 'Messa di voce', agilitate: 'Agilitate', ambitus: 'Ambitus', plasare: 'Plasare' } as Record<string, string>)[s.kind]}`),
+      h('span', {}, `${new Date(s.at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })} · ${({ nota: 'Nota ținută', vocaliza: 'Vocaliza', messa: 'Messa di voce', agilitate: 'Agilitate', ambitus: 'Ambitus', plasare: 'Plasare', vibrato: 'Vibrato natural', sirena: 'Sirena', staccato: 'Atacul curat', suflu: 'Suflul lung' } as Record<string, string>)[s.kind]}`),
       h('b', {}, `${Math.round(s.score * 100)}%`)))));
 }
 
@@ -192,7 +202,9 @@ function page(c: VoceCtx, title: string, why: string, body: (live: Live, p: Voic
       h('div', { class: 'vc-row' }, h('a', { class: 'btn', href: location.hash, onclick: () => setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 0) }, '↻ Încă o dată'), h('a', { class: 'btn primary', href: '#/voce' }, 'Înapoi la Vocea')));
   };
   run = body(live, p, finish);
+  const help = helpFor(title);
   c.app.replaceChildren(h('a', { href: '#/voce', class: 'back' }, '← Vocea'), h('h1', { class: 'ex-title' }, title), h('p', { class: 'vc-why' }, why),
+    ...(help ? [helpCard(help, !p.sessions.some((s) => s.kind === help.kind))] : []),
     h('p', { class: 'muted small' }, 'Telefonul la 30–50 cm, fără căști pe difuzor cât cânți. Cântă pe „a” sau pe numele notei; orice octavă e bună.'), run.el);
   return () => {
     run?.stop();
@@ -353,6 +365,128 @@ function vPlasare(c: VoceCtx): () => void {
 }
 
 /** Intrarea în modul Vocea: #/voce, #/voce/<exercițiu>. */
+// ---------- Tehnică vocală ----------
+
+const scoreOf = (rs: TakeResult[]): number => rs.filter((r) => r?.ok).length / (rs.length || 1);
+const dec = (x: number): string => x.toFixed(1).replace('.', ',');
+
+function vVibrato(c: VoceCtx): () => void {
+  return page(c, 'Vibrato natural', 'Trei note ținute pe aceeași înălțime. Aplicația măsoară cât de repede și cât de larg oscilează nota. Vibrato-ul nu se fabrică: apare când aerul curge și gâtul e liber.', (live, p, finish) => {
+    const target = mid(p);
+    const before = p.vib.slice(-10);
+    const found: (Vibrato | null)[] = [null, null, null];
+    const free = (slot: number) => (raw: Parameters<typeof toFrames>[0], t0: number, t1: number): TakeResult => {
+      const v = vibrato(toFrames(raw, target, t0 + 0.3, t1 - 0.15));
+      found[slot] = v;
+      const k = vibKind(v);
+      return { ok: k === 'natural' || k === 'narrow', title: VIB_TITLE[k], lines: [vibText(v)] };
+    };
+    return takeRunner({
+      live, target, tol: p.tol,
+      takes: [
+        { head: 'Liber: ține nota cinci secunde, la volum mediu. Nu face nimic cu ea.', hint: 'Maxilarul moale, umerii jos. Lasă aerul să curgă egal.', max: 5, quiet: 0.8, analyze: free(0) },
+        { head: 'Drept, apoi liber: două secunde ton drept, apoi dă-i drumul.', hint: 'Când îi dai drumul nu adăuga nimic. Doar nu o mai ține.', max: 6, quiet: 0.8, analyze: (raw, t0, t1) => {
+          const v = releaseVerdict(release(toFrames(raw, target, t0, t1 - 0.15)));
+          return { ok: v.ok, title: v.title, lines: [v.text] };
+        } },
+        { head: 'Piano: aceeași notă, încet, ca după un oftat ușor.', hint: 'La volum mic se vede dacă vibrato-ul vine din aer liber sau din presiune.', max: 5, quiet: 0.8, analyze: free(2) },
+      ],
+      onDone: (rs) => {
+        const score = scoreOf(rs);
+        const best = found[0] ?? found[2];
+        for (const v of [found[0], found[2]]) addVibrato(p, v);
+        logSession(p, { at: Date.now(), kind: 'vibrato', score, stats: best ? { rate: best.rate, extent: best.extent } : undefined });
+        saveVoice(p);
+        recordBest(c.state, 'voce/vibrato', score);
+        const say = (v: Vibrato | null) => (v ? `${dec(v.rate)} pe secundă, ±${v.extent} cenți` : 'ton drept');
+        const lines = [`Liber: ${say(found[0])}. Piano: ${say(found[2])}.`];
+        if (found[0] && found[2]) {
+          lines.push(Math.abs(found[0].rate - found[2].rate) <= 0.7 ? 'Viteza rămâne aceeași la volum mediu și la piano: vibrato-ul vine din echilibru, nu din presiune.' : 'Viteza se schimbă mult între volum mediu și piano. Caută același aer liber la ambele.');
+        } else if (!found[0] && !found[2]) {
+          lines.push('Azi nota a rămas dreaptă. Nu forța: lucrează Sirena și Suflul lung, iar vibrato-ul apare când aerul și gâtul se echilibrează.');
+        }
+        if (before.length >= 3 && best) lines.push(`De obicei: ${dec(median(before.map((v) => v.rate)))} pe secundă, ±${Math.round(median(before.map((v) => v.extent)))} cenți.`);
+        lines.push('Repere, nu note de trecere: la cântul clasic vibrato-ul are de obicei 4,5–7 oscilații pe secundă.');
+        finish([sumCard('Rezumat', lines)]);
+      },
+    });
+  });
+}
+
+function vSirena(c: VoceCtx): () => void {
+  return page(c, 'Sirena', 'Aluneci cu vocea de jos în sus și înapoi, fără trepte. Aplicația urmărește dacă alunecarea e continuă și unde se rupe.', (live, p, finish) => {
+    let span = 0;
+    const analyze = (raw: Parameters<typeof glide>[0]): TakeResult => {
+      const g = glide(raw);
+      if (g) span = Math.max(span, g.span);
+      return glideVerdict(g);
+    };
+    return takeRunner({
+      live, target: null, tol: p.tol,
+      takes: [
+        { head: 'Pe „ng” sau cu buzele vibrând: urcă încet din zona de vorbire, apoi coboară.', hint: 'Încet și fără efort. Apasă „Gata” când ai coborât.', max: 10, quiet: 0.8, analyze },
+        { head: 'Pe „u”: aceeași alunecare, un pic mai sus decât prima dată.', hint: 'Prin locul unde sare vocea treci mai încet și mai piano.', max: 10, quiet: 0.8, analyze },
+      ],
+      onDone: (rs) => {
+        const score = scoreOf(rs);
+        logSession(p, { at: Date.now(), kind: 'sirena', score, stats: { span } });
+        saveVoice(p);
+        recordBest(c.state, 'voce/sirena', score);
+        finish([sumCard('Rezumat', [`${rs.filter((r) => r?.ok).length} din ${rs.length} alunecări legate.`, span ? `Cea mai largă: ${span} semitonuri.` : 'Nu am prins o alunecare întreagă.', 'Sirena e și încălzire: fă două, trei înainte de vocalize.'])]);
+      },
+    });
+  });
+}
+
+function vStaccato(c: VoceCtx): () => void {
+  return page(c, 'Atacul curat', 'Cinci note scurte pe aceeași înălțime. Aplicația numără notele și arată dacă toate cad în același loc.', (live, p, finish) => {
+    const target = mid(p);
+    const analyze = (raw: Parameters<typeof shortNotes>[0]): TakeResult => staccatoVerdict(shortNotes(raw, target), p.tol);
+    return takeRunner({
+      live, target, tol: p.tol,
+      takes: [
+        { head: 'Pe „ha”: cinci note scurte, cu o clipă de liniște între ele.', hint: 'Impulsul vine din abdomen. Gâtul rămâne liber.', max: 7, quiet: 1.2, analyze },
+        { head: 'Pe „a”, fără h: aceleași cinci note, pornite direct.', hint: 'Gândește nota înainte de fiecare atac, apoi pornește fix pe ea.', max: 7, quiet: 1.2, analyze },
+      ],
+      onDone: (rs) => {
+        const score = scoreOf(rs);
+        logSession(p, { at: Date.now(), kind: 'staccato', score });
+        saveVoice(p);
+        recordBest(c.state, 'voce/staccato', score);
+        finish([sumCard('Rezumat', [`${rs.filter((r) => r?.ok).length} din ${rs.length} serii cu atac curat.`, 'Dacă simți zgârietură la atac, oprește și revino la „ha” moale.'])]);
+      },
+    });
+  });
+}
+
+function vSuflu(c: VoceCtx): () => void {
+  return page(c, 'Suflul lung', 'O singură notă comodă, ținută cât e plăcut. Aplicația măsoară câte secunde ții, dacă volumul scade și dacă nota se mută.', (live, p, finish) => {
+    const target = mid(p);
+    const past = p.sessions.filter((s) => s.kind === 'suflu' && s.stats?.sec).map((s) => s.stats!.sec as number);
+    const best = past.length ? Math.max(...past) : null;
+    let top = 0;
+    const analyze = (raw: Parameters<typeof breath>[0]): TakeResult => {
+      const b = breath(raw, target);
+      if (b) top = Math.max(top, b.sec);
+      return breathVerdict(b, best);
+    };
+    return takeRunner({
+      live, target, tol: p.tol,
+      takes: [
+        { head: 'Ia aer liniștit și ține nota la volum mediu, cât e comod.', hint: 'Te oprești cât nota mai e frumoasă, nu când nu mai ai aer.', max: 40, quiet: 0.6, analyze },
+        { head: 'Încă o dată, cu aerul împărțit egal de la început.', hint: 'Primele secunde sunt cele în care se pierde aerul. Pornește economic.', max: 40, quiet: 0.6, analyze },
+      ],
+      onDone: (rs) => {
+        const score = scoreOf(rs);
+        logSession(p, { at: Date.now(), kind: 'suflu', score, stats: top ? { sec: top } : undefined });
+        saveVoice(p);
+        recordBest(c.state, 'voce/suflu', score);
+        finish([sumCard('Rezumat', [top ? `Cea mai lungă notă azi: ${dec(top)} secunde.` : 'Nu am prins o notă destul de lungă.', best !== null ? `Cel mai bun timp de până acum: ${dec(best)} s.` : 'De data viitoare îți arăt și cel mai bun timp al tău.', 'Durata crește cu aer egal, nu cu forță. Două încercări pe zi ajung.'])]);
+      },
+    });
+  });
+}
+
 export function renderVoce(c: VoceCtx, parts: string[]): () => void {
   const r = parts[0] ?? '';
   if (r === 'nota') return vNota(c);
@@ -361,5 +495,9 @@ export function renderVoce(c: VoceCtx, parts: string[]): () => void {
   if (r === 'messa') return vMessa(c);
   if (r === 'ambitus') return vAmbitus(c);
   if (r === 'plasare') return vPlasare(c);
+  if (r === 'vibrato') return vVibrato(c);
+  if (r === 'sirena') return vSirena(c);
+  if (r === 'staccato') return vStaccato(c);
+  if (r === 'suflu') return vSuflu(c);
   return hub(c);
 }

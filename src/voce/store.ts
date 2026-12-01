@@ -6,11 +6,11 @@ export type Health = 'bine' | 'obosita' | 'raguseala';
 
 export interface Session {
   at: number;
-  kind: 'nota' | 'vocaliza' | 'messa' | 'agilitate' | 'ambitus' | 'plasare';
+  kind: 'nota' | 'vocaliza' | 'messa' | 'agilitate' | 'ambitus' | 'plasare' | 'vibrato' | 'sirena' | 'staccato' | 'suflu';
   /** scor 0..1 */
   score: number;
   /** pe scurt, ce s-a măsurat */
-  stats?: Partial<NoteStats> & { rise?: number; fall?: number };
+  stats?: Partial<NoteStats> & { rise?: number; fall?: number; rate?: number; extent?: number; span?: number; sec?: number };
 }
 
 export interface VoiceProfile {
