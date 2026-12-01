@@ -4,3 +4,4 @@ Cerere 3: încă 15 poze Rares-(ME) pentru v0.3.4 (toate desenele în afară de 
 Cerere 4: verificare după importul v0.3.4, fără regenerare
 Cerere 5: v0.3.5, valul 1 din cercetare: 11 poze noi
 Cerere 6: verificare după generarea v0.3.5, fără regenerare
+Cerere 7: v0.6.0, valul 2 din carte: vocea pentru 37 de pași noi, fără poze noi
