@@ -1,5 +1,8 @@
 // Antrenorul de voce: analiza unei note cântate și adaptarea la nivel. Logică pură, fără microfon, testată în node.
 // Nota se judecă după centrul ei stabil, nu cadru cu cadru: vibrato-ul sănătos nu e o greșeală.
+import { MIN_CLARITY } from '../lib/pitch.ts';
+import type { PitchResult } from '../lib/pitch.ts';
+import { freqToMidi } from '../lib/theory.ts';
 
 /** Un cadru de la microfon: timp (s), abaterea față de țintă (cenți, fără octavă) și volumul (dB relativ, opțional). */
 export interface Frame {
@@ -39,6 +42,15 @@ export interface Raw {
   /** înălțimea în MIDI zecimal sau null când nu se aude o notă clară */
   midi: number | null;
   db: number;
+}
+
+/**
+ * Din ce dă detecția la un cadru facem cadrul brut al antrenorului: notă doar dacă sunetul e destul de clar.
+ * Aceeași funcție o folosesc microfonul (live.ts) și testele pe înregistrări reale (tests/lib/wave.ts).
+ */
+export function toRaw(r: PitchResult | null, t: number, level: number, muted = false): Raw {
+  const clear = !!r && r.clarity >= MIN_CLARITY && !muted;
+  return { t, midi: clear && r ? freqToMidi(r.freq) : null, db: toDb(level) };
 }
 
 /** Abaterea față de țintă fără octavă, în [-600, 600). */

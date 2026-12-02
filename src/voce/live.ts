@@ -2,9 +2,7 @@
 import { h } from '../ui/dom.ts';
 import { startMic } from '../audio/mic.ts';
 import type { MicHandle } from '../audio/mic.ts';
-import { MIN_CLARITY } from '../lib/pitch.ts';
-import { freqToMidi } from '../lib/theory.ts';
-import { pcCents, toDb } from './analysis.ts';
+import { pcCents, toRaw } from './analysis.ts';
 import type { Raw } from './analysis.ts';
 
 export class Live {
@@ -22,8 +20,7 @@ export class Live {
   async start(): Promise<void> {
     if (this.mic) return;
     this.mic = await startMic((r, t, level) => {
-      const clear = !!r && r.clarity >= MIN_CLARITY && t >= this.quietUntil;
-      const raw: Raw = { t, midi: clear && r ? freqToMidi(r.freq) : null, db: toDb(level) };
+      const raw = toRaw(r, t, level, t < this.quietUntil);
       this.raw.push(raw);
       if (this.raw.length > 4000) this.raw.splice(0, 1500);
       this.listener(raw);
