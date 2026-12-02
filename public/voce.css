@@ -100,3 +100,20 @@
 
 .vc-up { border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08); }
 .vc-up p { margin: 0 0 10px; }
+
+/* Exercițiile de voce din Stanislavski, legate din hub */
+.vc-book { display: grid; gap: 8px; margin-bottom: 6px; }
+.vc-book .btn { text-align: left; justify-content: flex-start; white-space: normal; }
+
+/* Tehnică vocală: „La ce te ajută” și nota de acum la sirenă */
+.vc-help { margin: 10px 0 14px; padding: 10px 14px; border-radius: 14px; background: #15151b; border: 1px solid rgba(212, 175, 55, 0.35); }
+.vc-help summary { cursor: pointer; font-weight: 800; color: var(--gold); }
+.vc-help p { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.45; }
+.vc-help ul { margin: 4px 0 0; padding-left: 20px; font-size: 0.92rem; line-height: 1.45; }
+.vc-help-t { font-weight: 700; }
+.vc-help-what { color: #d6d0bd; }
+.vc-help-avoid b { color: #fca5a5; }
+.vc-live-box { display: grid; justify-items: center; gap: 2px; margin: 10px 0; padding: 14px; border-radius: 14px; background: #0f0f13; }
+.vc-live-box small { color: var(--muted); }
+.vc-live { font: 800 2.6rem/1.1 'Playfair Display', Georgia, serif; color: var(--gold); }
+.vc-run [hidden] { display: none !important; }

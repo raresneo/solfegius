@@ -49,3 +49,26 @@ Tab-ul **Voce** (`#/voce`) e un antrenor de intonație și control vocal care se
 ## Urmează
 
 Antrenorul de auz pe același model: plasare, niveluri de la treptele gamei până la atonal, toate tonalitățile și cheile, do fix sau do mobil, repetiție spațiată pe tipul de greșeală.
+
+## Tehnică vocală și „La ce te ajută” (v0.6.0)
+
+Fiecare exercițiu de voce are acum un card „La ce te ajută” (`HELP` din `src/voce/tehnici.ts`): ce este, la ce te ajută (3–4 puncte), la ce folosește pe scenă, semnul că a mers și ce eviți. Cardul e deschis prima dată și strâns după ce ai făcut exercițiul măcar o dată.
+
+Patru exerciții noi, în hub la „Tehnică vocală”. Toate folosesc același ecran (`takeRunner` din `src/voce/tech.ts`): asculți nota, cânți, aplicația arată ce a măsurat.
+
+| Exercițiu | Ce faci | Ce măsoară |
+| :-- | :-- | :-- |
+| Vibrato natural | trei note: liber, ton drept apoi liber, piano | viteza și lărgimea oscilației; dacă apare la comandă; dacă rămâne la fel la piano |
+| Sirena | aluneci de jos în sus și înapoi, pe „ng”, „u” sau buze vibrând | semitonuri acoperite, opriri, salturi și nota la care sare vocea |
+| Atacul curat | cinci note scurte pe „ha”, apoi pe „a” | câte note, câte în toleranță, cât de lungi, dacă toate cad în același loc |
+| Suflul lung | o notă comodă, ținută cât e plăcut | secunde, scăderea volumului, mutarea notei, față de cel mai bun timp al tău |
+
+Vibrato-ul nu primește notă de trecere. Verdictele („regulat”, „rar”, „des”, „larg”, „discret”, „ton drept”) folosesc repere din înregistrări de cânt clasic: 4,5–7 oscilații pe secundă și ±20–120 de cenți (Prame 1994, 1997). Sunt orientative. Aplicația spune explicit că vibrato-ul nu se fabrică din maxilar sau abdomen și că „ton drept” nu e o greșeală.
+
+Limite cunoscute:
+
+- La sirenă, un salt de exact o octavă e tratat ca eroare a detectorului, nu ca ruptură a vocii.
+- La suflul lung, volumul e relativ (microfonul telefonului), nu decibeli reali; ține telefonul la aceeași distanță.
+- Pragurile (0,25 s pentru oprire, 2 semitonuri pentru salt, 0,08 s de liniște între notele scurte) sunt alese pe semnal sintetic și pot cere reglaj pe voce reală.
+
+Teste: `tests/voce-tehnici.test.ts` și pașii noi din `tests/e2e/voce.mjs`.

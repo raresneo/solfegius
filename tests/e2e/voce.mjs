@@ -78,7 +78,7 @@ await step('hub: întrebarea despre voce, profilul V1, testul de plasare, exerci
   if (await page.locator('.vc-check').count()) throw new Error('întrebarea a rămas după răspuns');
   await page.getByText('🎯 Test de plasare (~4 min)').waitFor();
   const items = await page.locator('.vc-item').count();
-  if (items !== 6) throw new Error(`${items} exerciții, nu 6 (ambitus, notă, vocaliză, messa, agilitate, cântă din auz)`);
+  if (items !== 10) throw new Error(`${items} exerciții, nu 10 (ambitus, notă, vocaliză, messa, agilitate, cântă din auz, plus patru de tehnică)`);
   if ((await page.locator('.vc-item.locked').count()) !== 2) throw new Error('messa și agilitatea nu sunt marcate pentru V5+ și V6+');
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/v01-hub.png` });
@@ -189,6 +189,85 @@ await step('testul de plasare: trei note, apoi scara; scara cântată pe o singu
   const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
   if (!prof.placed || prof.level !== lvl) throw new Error(`profil ${prof.placed} ${prof.level}`);
   await page.screenshot({ path: `${SHOTS}/v09-plasare.png` });
+});
+
+await step('la ce te ajută: cardul e deschis prima dată la fiecare exercițiu, cu „pe scenă”, semn și ce eviți', async () => {
+  await page.goto(base);
+  await seedProfile();
+  for (const [route, word] of [['nota', 'fără să cobori spre final'], ['vocaliza', 'un singur aer'], ['messa', 'fără să muți nota'], ['agilitate', 'note repezi'], ['ambitus', 'zona ta'], ['vibrato', 'fără să-l fabrici'], ['sirena', 'fără ruptură'], ['staccato', 'fără lovitură din gât'], ['suflu', 'fără să rămâi fără aer']]) {
+    await page.goto(base + `#/voce/${route}`);
+    await page.locator('.vc-help[open]').waitFor();
+    const t = (await page.locator('.vc-help').textContent()) ?? '';
+    for (const need of ['Acest exercițiu te ajută:', 'Pe scenă:', 'Semn că a mers:', 'Evită:', word]) if (!t.includes(need)) throw new Error(`${route}: lipsește „${need}”`);
+  }
+  await page.screenshot({ path: `${SHOTS}/v10-ajuta.png`, fullPage: true });
+});
+
+await step('vibrato natural: trei încercări; 5,5 pe secundă e „regulat”, iar vibrato-ul continuu nu trece drept „ton drept, apoi liber”', async () => {
+  await page.goto(base + '#/voce');
+  await page.locator('.vc-item', { hasText: 'Vibrato natural' }).click();
+  await page.locator('.vc-help-what', { hasText: 'Apare singur' }).waitFor();
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-card.ok', { hasText: 'Vibrato regulat' }).waitFor({ timeout: 12000 });
+  if (!/5,[4-6] oscilații pe secundă, ±\d+ cenți\. E în zona obișnuită/.test((await page.locator('.vc-card').textContent()) ?? '')) throw new Error(`vibrato: ${await page.locator('.vc-card').textContent()}`);
+  await page.screenshot({ path: `${SHOTS}/v11-vibrato.png`, fullPage: true });
+  await page.getByText('Mai departe ›').click();
+  await page.getByText('2 din 3 · Drept, apoi liber').waitFor();
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-card.bad', { hasText: 'Vibrato de la început' }).waitFor({ timeout: 12000 });
+  await page.getByText('Mai departe ›').click();
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-card.ok', { hasText: 'Vibrato regulat' }).waitFor({ timeout: 12000 });
+  await page.getByText('Vezi rezumatul ›').click();
+  await page.locator('.vc-card', { hasText: 'Viteza rămâne aceeași la volum mediu și la piano' }).waitFor();
+  await page.getByText('Repere, nu note de trecere').waitFor();
+  await page.screenshot({ path: `${SHOTS}/v12-vibrato-rezumat.png`, fullPage: true });
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  const ses = prof.sessions.at(-1);
+  if (ses.kind !== 'vibrato' || Math.abs(ses.score - 2 / 3) > 0.01 || Math.abs(ses.stats.rate - 5.5) > 0.2) throw new Error(`sesiune: ${JSON.stringify(ses)}`);
+  if (prof.vib.length < 2) throw new Error('vibrato-ul nu a intrat în istoricul tău');
+  await page.goto(base + '#/voce');
+  await page.locator('.vc-item').first().waitFor();
+  await page.goto(base + '#/voce/vibrato');
+  await page.locator('.vc-help').waitFor();
+  if (await page.locator('.vc-help[open]').count()) throw new Error('cardul ar trebui strâns după prima sesiune');
+});
+
+await step('sirena, atacul curat, suflul lung: nota fixă a microfonului dă verdictele potrivite', async () => {
+  await page.goto(base + '#/voce/sirena');
+  await page.locator('.vc-live-box').waitFor();
+  if (await page.getByText('▶ Ascultă nota').count()) throw new Error('sirena nu are notă de referință');
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-live', { hasText: 'Do' }).waitFor({ timeout: 6000 });
+  await page.waitForTimeout(2200);
+  await page.getByText('■ Gata').click();
+  await page.locator('.vc-card.bad', { hasText: 'Ai rămas în jurul notei Do⁴.' }).waitFor({ timeout: 5000 });
+  await page.screenshot({ path: `${SHOTS}/v13-sirena.png`, fullPage: true });
+
+  await page.goto(base + '#/voce/staccato');
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-card.bad', { hasText: 'o singură notă lungă' }).waitFor({ timeout: 12000 });
+
+  await page.goto(base + '#/voce/suflu');
+  await page.getByText('🎙 Cânt').click();
+  await page.getByText('■ Gata').waitFor({ timeout: 6000 });
+  await page.waitForTimeout(4600);
+  await page.getByText('■ Gata').click();
+  await page.locator('.vc-card.ok', { hasText: 'Volumul a rămas egal până la capăt.' }).waitFor({ timeout: 5000 });
+  if (!/Ai ținut \d,\d secunde\./.test((await page.locator('.vc-card').textContent()) ?? '')) throw new Error('durata lipsește');
+  await page.screenshot({ path: `${SHOTS}/v14-suflu.png`, fullPage: true });
+  await page.getByText('Mai departe ›').click();
+  await page.getByText('🎙 Cânt').click();
+  await page.getByText('■ Gata').waitFor({ timeout: 6000 });
+  await page.waitForTimeout(4300);
+  await page.getByText('■ Gata').click();
+  await page.locator('.vc-card.ok').waitFor({ timeout: 5000 });
+  await page.getByText('Vezi rezumatul ›').click();
+  await page.getByText(/Cea mai lungă notă azi: \d,\d secunde\./).waitFor();
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  if (!(prof.sessions.at(-1).kind === 'suflu' && prof.sessions.at(-1).stats.sec >= 4)) throw new Error('suflul nu s-a salvat');
+  await page.goto(base + '#/voce');
+  if ((await page.locator('.vc-item', { hasText: 'Suflul lung' }).locator('.badge').textContent()) !== '✓ azi') throw new Error('suflul nu e bifat azi');
 });
 
 await step('istoricul și minutele de azi apar în hub', async () => {

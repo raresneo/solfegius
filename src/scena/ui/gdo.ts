@@ -8,6 +8,7 @@ import { haptic, replay, toast } from './fx.ts';
 import { cls, fmt, startRecording } from './kit.ts';
 import type { Recording } from './kit.ts';
 import { seg } from './modes.ts';
+import { DO2, book2, summary2 } from './gdo2.ts';
 
 const KEY = 'solfegius.scena.ghid';
 
@@ -209,6 +210,8 @@ export function doTool(kind: DoKind, ses: Session): DoTool {
     });
     if (tally.length) note.textContent = `Până acum partenerul a ghicit de ${tally.filter(Boolean).length} din ${tally.length} ori.`;
     box.append(title('Ce a ghicit partenerul pentru primul gând?'), pick, note);
+  } else if (DO2.includes(kind)) {
+    stop = book2(kind, ses, box, note, title, past);
   } else {
     stop = research(kind, ses, box, note, title);
   }
@@ -251,6 +254,7 @@ export function summary(ses: Session): string[] {
   if (f?.fear) out.push(`Te temeai: ${f.fear}${f.real ? `. Realist: ${f.real}` : ''}.`);
   const df = (d.diffs as string[] | undefined)?.filter((x) => x.trim());
   if (df?.length) out.push(`Ale personajului: ${df.join(' · ')}.`);
+  out.push(...summary2(d));
   return out;
 }
 
