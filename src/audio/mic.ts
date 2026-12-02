@@ -12,6 +12,8 @@ export type PitchListener = (r: PitchResult | null, perfTime: number, level: num
 
 /** Sub acest volum considerăm liniște. Fără control automat al câștigului, telefoanele dau niveluri mici. */
 export const MIC_RMS_THRESHOLD = 0.003;
+/** Câte eșantioane vede detecția la fiecare cadru (fereastra analizorului). Testele pe înregistrări folosesc aceeași fereastră. */
+export const MIC_WINDOW = 2048;
 
 export async function startMic(onPitch: PitchListener): Promise<MicHandle> {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microfonul nu e disponibil în acest browser (cere HTTPS)');
@@ -41,7 +43,7 @@ export async function startMic(onPitch: PitchListener): Promise<MicHandle> {
   }
   const src = c.createMediaStreamSource(stream);
   const analyser = c.createAnalyser();
-  analyser.fftSize = 2048;
+  analyser.fftSize = MIC_WINDOW;
   // Safari procesează doar nodurile legate de ieșire: legăm analizorul la difuzor prin volum zero.
   const mute = c.createGain();
   mute.gain.value = 0;

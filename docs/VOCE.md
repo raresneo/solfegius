@@ -72,3 +72,19 @@ Limite cunoscute:
 - Pragurile (0,25 s pentru oprire, 2 semitonuri pentru salt, 0,08 s de liniște între notele scurte) sunt alese pe semnal sintetic și pot cere reglaj pe voce reală.
 
 Teste: `tests/voce-tehnici.test.ts` și pașii noi din `tests/e2e/voce.mjs`.
+
+## Test pe înregistrări reale (v0.6.1)
+
+`tests/voce-wave.test.ts` trece forme de undă prin același lanț ca microfonul: fereastra analizorului (`MIC_WINDOW`), `detectPitch`, `toRaw` (folosit și de `live.ts`), apoi analizele din `analysis.ts` și `tehnici.ts`. Are două părți:
+
+- **voce sintetică realistă** (`tests/lib/synth.ts`): armonice prin formanții unei vocale, respirație, tremur de înălțime și de volum, zgomot de cameră, brum de 50 Hz. Acoperă voci de la bas la sopran, vibrato, nota care coboară, atacul de jos, messa di voce, sirena, atacul curat, suflul lung, camera goală;
+- **înregistrări reale** din `tests/fixtures/voce/`: fiecare `nume.wav` are alături `nume.json` cu felul exercițiului și ce se așteaptă. Cât timp dosarul e gol, testul apare ca sărit.
+
+`npm run wave -- fișier.m4a --kind nota --target La3 --write` arată ce aude aplicația într-o înregistrare, pe sferturi de secundă, și face fișierul de așteptări. Pașii sunt în `tests/fixtures/voce/README.md`.
+
+Ce a arătat deja testul, pe voce sintetică:
+
+- amplitudinea vibrato-ului afișată e cam 85% din cea cântată, pentru că fereastra de 43 ms netezește vârfurile;
+- când vibrato-ul pornește după o secundă, viteza iese cu 0,6–0,7 mai mică (5,6 apare ca 4,9–5,0). E marcat „de făcut” în test;
+- la messa di voce cu vibrato larg (±70 de cenți), aplicația poate spune „În forte ai coborât” cu până la 25 de cenți, deși nota a stat pe loc: compară mediane pe 0,8 s. Tot „de făcut”; din aceeași cauză testul pe ecran al messei pică din când în când;
+- granița dintre „ton drept” și „vibrato discret” depinde de cât tremură firesc vocea. Asta se stabilește doar cu înregistrări reale.
