@@ -6,3 +6,4 @@ Cerere 5: v0.3.5, valul 1 din cercetare: 11 poze noi
 Cerere 6: verificare după generarea v0.3.5, fără regenerare
 Cerere 7: v0.6.0, valul 2 din carte: vocea pentru 37 de pași noi, fără poze noi
 Cerere 8: verificare după generarea v0.6.0, fără regenerare
+Cerere 9: v0.7.0, încălzirea vocală: vocea pentru 8 texte, fără poze noi
