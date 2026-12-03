@@ -442,6 +442,28 @@ const TABS: { id: string; href: string; label: string; icon: IconName }[] = [
   { id: 'progres', href: '#/progres', label: 'Progres', icon: 'bars' },
 ];
 
+// Bara de sus arată numele aplicației; când titlul ecranului iese din vedere, îi ia locul (ca titlul mare din iOS).
+const topBar = document.querySelector<HTMLElement>('.top');
+const brand = document.querySelector<HTMLElement>('.brand');
+const APP_NAME = brand?.textContent ?? '';
+let barQueued = false;
+function syncBar(): void {
+  barQueued = false;
+  if (!brand || !topBar) return;
+  const title = app.querySelector<HTMLElement>('h1');
+  const box = title?.getBoundingClientRect();
+  const gone = !!title && !!box && box.height > 0 && box.bottom < topBar.getBoundingClientRect().bottom;
+  const text = gone ? (title.lastChild?.textContent ?? '').trim() || APP_NAME : APP_NAME;
+  if (brand.textContent === text) return;
+  brand.textContent = text;
+  brand.classList.toggle('sub', gone);
+}
+window.addEventListener('scroll', () => {
+  if (barQueued) return;
+  barQueued = true;
+  requestAnimationFrame(syncBar);
+}, { passive: true });
+
 const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Navigare' },
   TABS.map((t) => h('a', { href: t.href, 'data-tab': t.id }, icon(t.icon), h('span', {}, t.label))),
 );
@@ -493,6 +515,7 @@ function route(): void {
   window.scrollTo(0, 0);
   app.classList.remove('enter');
   render(parts);
+  syncBar();
   void app.offsetWidth; // repornește animația de intrare
   app.classList.add('enter');
 }

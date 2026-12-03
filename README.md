@@ -1,4 +1,6 @@
-# Solfegius
+# Lirico
+
+Studioul artistului liric: solfegiu, voce, auz și scenă. Până la v0.7 aplicația s-a numit Solfegius; depozitul și cheile de stocare păstrează numele vechi, ca progresul să nu se piardă.
 
 Solfegiu de la zero, interactiv. Urmează **„Solfegiu pentru toți”, vol. I** (Rîpă, Nedelcuț) lecție cu lecție și adaugă ce îi lipsește unei cărți: feedback pe intonație la microfon, ritm verificat, auz funcțional, solfegii generate pe lecție și repetiție spațiată.
 

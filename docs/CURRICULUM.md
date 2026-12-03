@@ -1,4 +1,4 @@
-# Curriculum Solfegius: ce e în documentație, ce lipsea, ce am completat
+# Curriculum Lirico (fost Solfegius): ce e în documentație, ce lipsea, ce am completat
 
 ## Sursele primite
 

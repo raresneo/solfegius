@@ -4,13 +4,13 @@
 .az-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 12px 0; }
 .az-opts.wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .az-opt {
-  min-height: 54px; padding: 8px 10px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink);
-  font: inherit; font-weight: 800; font-size: 1rem; line-height: 1.2; box-shadow: 0 3px 0 #0a0a0d; cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s;
+  min-height: 54px; padding: 8px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  font: inherit; font-weight: 700; font-size: 1rem; line-height: 1.2; box-shadow: var(--sheen); cursor: pointer;
+  transition: transform 0.22s var(--spring), background 0.15s;
 }
 .az-opt small { display: block; margin-top: 2px; font-weight: 600; font-size: 0.7rem; color: var(--muted); }
-.az-opt:active { transform: translateY(3px); box-shadow: 0 0 0 #0a0a0d; }
-.az-opt[disabled] { opacity: 0.5; cursor: default; }
+.az-opt:active { transform: scale(0.95); background: var(--panel3); }
+.az-opt[disabled] { opacity: 0.5; cursor: default; transform: none; }
 .az-opt.ok { opacity: 1; border-color: rgba(74, 222, 128, 0.7); color: var(--ok); background: rgba(74, 222, 128, 0.08); }
 .az-opt.bad { opacity: 1; border-color: rgba(248, 113, 113, 0.7); color: var(--bad); background: rgba(248, 113, 113, 0.08); }
 
@@ -39,17 +39,16 @@
 
 /* Cântă treapta */
 .az-sing {
-  display: grid; justify-items: center; gap: 2px; padding: 18px 12px; margin: 10px 0; border-radius: 18px;
-  background: var(--panel); border: 2px solid rgba(212, 175, 55, 0.4);
+  display: grid; justify-items: center; gap: 2px; padding: 18px 12px; margin: 10px 0; border-radius: 24px;
+  background: var(--panel); border: 1px solid rgba(212, 175, 55, 0.4);
 }
 .az-sing small { color: var(--muted); font-weight: 700; }
-.az-sing b { font-family: 'Playfair Display', Georgia, serif; font-size: 2.6rem; color: var(--gold); line-height: 1.1; }
+.az-sing b { font-family: var(--font-num); font-weight: 800; font-size: 2.6rem; color: var(--gold); line-height: 1.1; }
 .az-sing span { font-weight: 700; }
 
 /* Șase tab-uri pe ecrane înguste */
-@media (max-width: 420px) {
-  .tabbar { padding-left: 4px; padding-right: 4px; }
-  .tabbar a { font-size: 0.68rem; }
+@media (max-width: 380px) {
+  .tabbar a { font-size: 0.6rem; }
 }
 
 /* Progres: cartonașele de nivel duc la antrenor */
