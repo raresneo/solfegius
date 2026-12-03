@@ -15,6 +15,7 @@ import type { TakeResult } from './tech.ts';
 import { VIB_TITLE, breath, breathVerdict, glide, glideVerdict, helpFor, release, releaseVerdict, shortNotes, staccatoVerdict, vibKind, vibText } from './tehnici.ts';
 import { VOICE_KEY, addLoad, addVibrato, dayKey, loadVoice, logSession, minTolFor, saveVoice, setLevel, todayHealth } from './store.ts';
 import type { Health, Session, VoiceProfile } from './store.ts';
+import { warmScreen } from './warm.ts';
 
 export interface VoceCtx {
   app: HTMLElement;
@@ -25,7 +26,7 @@ export interface VoceCtx {
 const noop = (): void => undefined;
 /** După atâtea minute de cântat azi, recomandăm pauză. */
 const LOAD_MIN = 10;
-const EXERCISES = ['plasare', 'ambitus', 'nota', 'vocaliza', 'messa', 'agilitate', 'vibrato', 'sirena', 'staccato', 'suflu'];
+const EXERCISES = ['plasare', 'ambitus', 'nota', 'vocaliza', 'messa', 'agilitate', 'vibrato', 'sirena', 'staccato', 'suflu', 'incalzire'];
 
 /** Exercițiile ascund bara de jos (mod concentrat). */
 export const voceFocus = (parts: string[]): boolean => EXERCISES.includes(parts[0] ?? '');
@@ -40,6 +41,7 @@ function nextUp(p: VoiceProfile): { href: string; label: string } | null {
   if (!p.placed || todayHealth(p) === null || todayHealth(p) === 'raguseala') return null;
   const L = levelOf(p.level);
   const steps: [Session['kind'], string, boolean][] = [
+    ['incalzire', 'Încălzire ghidată', true],
     ['ambitus', 'Ambitusul', !p.range || Date.now() - p.range.at > 14 * 86_400_000],
     ['nota', 'Nota ținută', true],
     ['vocaliza', 'Vocaliza', true],
@@ -134,6 +136,7 @@ function hub(c: VoceCtx): () => void {
     !p.placed ? h('a', { class: 'btn primary big block', href: '#/voce/plasare' }, '🎯 Test de plasare (~4 min)') : null,
     h('h2', { class: 'vc-h2' }, 'Antrenamentul de azi'),
     h('ol', { class: 'vc-list' },
+      item('#/voce/incalzire', 'Încălzire ghidată', 'Ghid vocal pas cu pas: corp, aer, buze vibrate, mormăit, sirenă, vocală. 4 sau 6 minute.', 'incalzire'),
       !p.range || Date.now() - p.range.at > 14 * 86_400_000 ? item('#/voce/ambitus', 'Ambitusul', 'Unde ții curat nota, sus și jos. O dată la două săptămâni.', 'ambitus') : null,
       item('#/voce/nota', 'Nota ținută', `3 note, ${L.sustain} s: centru, alunecare, atac, vibrato.`, 'nota'),
       item('#/voce/vocaliza', 'Vocaliza', `Scări și arpegii pe metronom, ${L.bpm} pe minut, urcând pe semiton.`, 'vocaliza'),
@@ -171,7 +174,7 @@ function history(p: VoiceProfile): HTMLElement {
     notes.length >= 4 ? h('p', {}, `Abaterea tipică pe nota ținută: la început ${Math.round(early)} cenți, acum ${Math.round(late)}${late < early ? ' ✓' : ''}.`) : null,
     vib.length >= 3 ? h('p', {}, `Vibrato-ul tău de obicei: ${median(vib.map((v) => v.rate)).toFixed(1)} oscilații pe secundă, ±${Math.round(median(vib.map((v) => v.extent)))} cenți.`) : null,
     h('ul', { class: 'vc-sess' }, p.sessions.slice(-6).reverse().map((s) => h('li', {},
-      h('span', {}, `${new Date(s.at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })} · ${({ nota: 'Nota ținută', vocaliza: 'Vocaliza', messa: 'Messa di voce', agilitate: 'Agilitate', ambitus: 'Ambitus', plasare: 'Plasare', vibrato: 'Vibrato natural', sirena: 'Sirena', staccato: 'Atacul curat', suflu: 'Suflul lung' } as Record<string, string>)[s.kind]}`),
+      h('span', {}, `${new Date(s.at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })} · ${({ nota: 'Nota ținută', vocaliza: 'Vocaliza', messa: 'Messa di voce', agilitate: 'Agilitate', ambitus: 'Ambitus', plasare: 'Plasare', incalzire: 'Încălzire ghidată', vibrato: 'Vibrato natural', sirena: 'Sirena', staccato: 'Atacul curat', suflu: 'Suflul lung' } as Record<string, string>)[s.kind]}`),
       h('b', {}, `${Math.round(s.score * 100)}%`)))));
 }
 
@@ -499,5 +502,6 @@ export function renderVoce(c: VoceCtx, parts: string[]): () => void {
   if (r === 'sirena') return vSirena(c);
   if (r === 'staccato') return vStaccato(c);
   if (r === 'suflu') return vSuflu(c);
+  if (r === 'incalzire') return warmScreen(c, { healthNote, checkIn, next: nextUp });
   return hub(c);
 }

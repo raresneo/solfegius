@@ -1,6 +1,6 @@
 # Cercetare: ce completează sau înlocuiește manualul lui Stanislavski
 
-Pentru cine: artistul liric care se pregătește singur, cu telefonul. Întrebarea: există ceva mai bun decât „Munca actorului cu sine însuși” și ce trebuie adus în Solfegius ca aplicația să fie completă?
+Pentru cine: artistul liric care se pregătește singur, cu telefonul. Întrebarea: există ceva mai bun decât „Munca actorului cu sine însuși” și ce trebuie adus în Lirico ca aplicația să fie completă?
 
 ## Verdict
 
@@ -13,9 +13,9 @@ Cartea e însă scrisă în 1938, pentru teatrul vorbit, și are patru goluri pe
 1. **Muzica e o situație propusă pe care cartea nu o tratează.** În teatru actorul își alege ritmul; în operă tempoul, interludiile și repetițiile din partitură i-l impun. Aici completează Goldovsky, Balk, Ostwald și Mark Ross Clark: monologul interior pe interludiu, reperele din muzică, improvizația dinaintea ariei.
 2. **Partenerul și prezența.** Cartea descrie „comunicarea” și „iradierea”, dar nu dă un exercițiu zilnic. Meisner (repetiția) și Rodenburg (al doilea cerc) îl dau, iar studiile despre atenția îndreptată în afară explică de ce merge.
 3. **Tracul și memorarea.** Cercul mic și relaxarea mușchilor sunt un început. Azi există protocoale cu dovezi mai bune: expunere gradată cu terapie cognitiv comportamentală, respirație lentă în jur de 6 pe minut, reamintire activă spațiată pentru libret, imagerie PETTLEP.
-4. **Siguranța.** Retrăirea amintirilor dureroase personale ca metodă implicită (memoria emoțională dusă la extrem de Strasberg) e considerată azi riscantă. În Solfegius o înlocuim cu imaginație și acțiune (cum a făcut chiar Stanislavski în ultimii ani, apoi Adler și Chekhov) și adăugăm ieșirea din rol la final.
+4. **Siguranța.** Retrăirea amintirilor dureroase personale ca metodă implicită (memoria emoțională dusă la extrem de Strasberg) e considerată azi riscantă. În Lirico o înlocuim cu imaginație și acțiune (cum a făcut chiar Stanislavski în ultimii ani, apoi Adler și Chekhov) și adăugăm ieșirea din rol la final.
 
-Nișa aplicației: nicio aplicație de actorie sau de canto analizată nu leagă jocul de partitura muzicală. Asta poate face Solfegius.
+Nișa aplicației: nicio aplicație de actorie sau de canto analizată nu leagă jocul de partitura muzicală. Asta poate face Lirico.
 
 ## Ce spun dovezile
 

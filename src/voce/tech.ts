@@ -47,6 +47,7 @@ export interface TakeOpts {
   tol: number;
   takes: Take[];
   onDone(results: TakeResult[]): void;
+  doneLabel?: string;
 }
 
 const btn = (label: string, on: () => void, cls = 'btn'): HTMLButtonElement => h('button', { class: cls, onclick: on }, label);
@@ -93,7 +94,7 @@ export function takeRunner(o: TakeOpts): Runner {
     out.replaceChildren(h('div', { class: `vc-card ${r.ok ? 'ok' : 'bad'}` }, h('p', { class: 'vc-verdict' }, r.title), h('ul', {}, r.lines.map((l) => h('li', {}, l)))));
     status.textContent = '';
     next.replaceChildren(
-      k + 1 < o.takes.length ? btn('Mai departe ›', () => { k++; reset(); }, 'btn primary') : btn('Vezi rezumatul ›', () => o.onDone(results), 'btn primary'),
+      k + 1 < o.takes.length ? btn('Mai departe ›', () => { k++; reset(); }, 'btn primary') : btn(o.doneLabel ?? 'Vezi rezumatul ›', () => o.onDone(results), 'btn primary'),
       btn('↻ Refă', reset));
   };
   o.live.listener = (r: Raw) => {

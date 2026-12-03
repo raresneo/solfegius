@@ -244,7 +244,7 @@ await step('azi: cartonașele duc direct la următorul exercițiu nefăcut', asy
   await page.evaluate(() => {
     const d = new Date();
     const day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    localStorage.setItem('solfegius.voce.v1', JSON.stringify({ v: 1, level: 3, placed: true, tol: 30, streak: 0, range: { low: 55, high: 67, workLow: 58, workHigh: 64, at: Date.now() }, vib: [], sessions: [{ at: Date.now(), kind: 'nota', score: 1 }], check: { day, health: 'bine' }, load: { day, sec: 0 } }));
+    localStorage.setItem('solfegius.voce.v1', JSON.stringify({ v: 1, level: 3, placed: true, tol: 30, streak: 0, range: { low: 55, high: 67, workLow: 58, workHigh: 64, at: Date.now() }, vib: [], sessions: [{ at: Date.now(), kind: 'incalzire', score: 1 }, { at: Date.now(), kind: 'nota', score: 1 }], check: { day, health: 'bine' }, load: { day, sec: 0 } }));
   });
   await page.reload();
   const az = (await page.locator('.az-home').textContent()) ?? '';

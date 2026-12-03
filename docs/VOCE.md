@@ -88,3 +88,25 @@ Ce a arătat deja testul, pe voce sintetică:
 - când vibrato-ul pornește după o secundă, viteza iese cu 0,6–0,7 mai mică (5,6 apare ca 4,9–5,0). E marcat „de făcut” în test;
 - la messa di voce cu vibrato larg (±70 de cenți), aplicația poate spune „În forte ai coborât” cu până la 25 de cenți, deși nota a stat pe loc: compară mediane pe 0,8 s. Tot „de făcut”; din aceeași cauză testul pe ecran al messei pică din când în când;
 - granița dintre „ton drept” și „vibrato discret” depinde de cât tremură firesc vocea. Asta se stabilește doar cu înregistrări reale.
+
+## Încălzirea ghidată (v0.7.0)
+
+`#/voce/incalzire`, prima în „Antrenamentul de azi” și pe cartonașul de pe Azi. Un ghid vocal spune fiecare pas, pianul cântă tiparul, microfonul arată dacă vocea răspunde. Pașii și textele sunt în `src/voce/incalzire.ts`, ecranul în `src/voce/warm.ts`.
+
+| Pas | Ce faci | Interactiv |
+| :-- | :-- | :-- |
+| Trezește corpul | umeri, maxilar | cronometru de 40 s, pornește după instrucțiune |
+| Aerul | 4 s inspiri, 8 s expiri pe „sss”, cinci respirații | cerc care crește și scade, semnal sonor la fiecare schimbare |
+| Buzele vibrate | două alunecări de jos în sus și înapoi | microfon: cât ai acoperit, dacă s-a oprit sunetul |
+| Mormăit pe cinci note | sol-fa-mi-re-do pe „mmm”, de trei ori pe semiton | pianul cântă tiparul, apoi cânți pe metronom; nota cu nota |
+| Sirena pe „ng” | alunecare pe tot ambitusul comod | microfon: semitonuri, trecerea, opriri |
+| Vocala deschisă | arpegiu pe „a”, de trei ori pe semiton | ca la mormăit |
+| Nota de control | o notă comodă, 4 s | centrul, stabilitatea, vibrato-ul |
+
+- **Scurtă** (4 pași, în jur de 4 minute: aer, buze, mormăit, control) sau **completă** (7 pași, în jur de 6 minute). Cu vocea obosită pornește pe scurtă; cu răgușeală e oprită, ca restul exercițiilor.
+- **De unde pornesc tiparele**: din zona de lucru măsurată la Ambitus (un ton peste josul ei). Fără ambitus, alegi „Voce gravă · Do³” sau „Voce înaltă · La³”. „Mai jos” și „Mai sus” mută tonica și alegerea se ține minte.
+- **Toleranța** e largă (cel puțin ±40 de cenți): la încălzire contează senzația, nu precizia. Verdictele sunt blânde, iar buzele vibrate neauzite de microfon nu sunt o greșeală.
+- **Rezumatul** spune „Vocea e caldă” doar dacă ai cântat cel puțin 60% din pașii cu voce și nota de control a stat pe loc. Pașii săriți sunt numiți.
+- **Ghidul vocal**: clipurile cu vocea lui Rareș (`scripts/voce.ts` le generează și pentru `WARM_SAYS`, 8 texte, în jur de 750 de caractere). Până sunt generate citește vocea în română a telefonului; fără ea, pașii rămân scriși. Orice atingere în exercițiu oprește ghidul, ca microfonul să nu-l audă.
+
+Ordinea (corp, aer, gură aproape închisă, alunecări, vocală deschisă) urmează practica obișnuită de încălzire; exercițiile cu tractul vocal semi-închis (buze vibrate, pai, mormăit) sunt cele mai studiate (Titze 2006, „Voice training and therapy with a semi-occluded vocal tract”, JSLHR 49).
