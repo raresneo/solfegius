@@ -35,6 +35,9 @@ const clipFor = (text: string): string | null => {
   return clips?.has(h) ? clipSrc(h) : null;
 };
 
+/** Textul are clip cu vocea înregistrată. */
+export const hasClip = (text: string): boolean => !!clipFor(text);
+
 export function roVoice(): SpeechSynthesisVoice | null {
   const s = synth();
   if (!s) return null;

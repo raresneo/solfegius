@@ -43,6 +43,8 @@ export interface NoteOpts {
   hist: () => Vibrato[];
   onNote?(ok: boolean, s: NoteStats | null): void;
   onDone(all: (NoteStats | null)[]): void;
+  /** textul butonului de la capăt, când exercițiul e un pas dintr-un șir */
+  doneLabel?: string;
 }
 
 export function noteRunner(o: NoteOpts): Runner {
@@ -73,7 +75,7 @@ export function noteRunner(o: NoteOpts): Runner {
     status.textContent = '';
     next.replaceChildren(k + 1 < o.targets.length
       ? btn('Nota următoare ›', () => { k++; phase = 'idle'; out.replaceChildren(); next.replaceChildren(); paint(); status.textContent = 'Ascultă nota, apoi apasă „Cânt”.'; }, 'btn primary')
-      : btn('Vezi rezumatul ›', () => o.onDone(all), 'btn primary'),
+      : btn(o.doneLabel ?? 'Vezi rezumatul ›', () => o.onDone(all), 'btn primary'),
       btn('↻ Refă nota', () => { all.pop(); phase = 'idle'; out.replaceChildren(); next.replaceChildren(); status.textContent = 'Ascultă nota, apoi apasă „Cânt”.'; }));
   };
   o.live.listener = (r: Raw) => {
@@ -123,6 +125,7 @@ export interface ScaleOpts {
   tol: () => number;
   onRep?(score: number): void;
   onDone(scores: number[]): void;
+  doneLabel?: string;
 }
 
 export function scaleRunner(o: ScaleOpts): Runner {
@@ -180,7 +183,7 @@ export function scaleRunner(o: ScaleOpts): Runner {
     status.textContent = `${ok} din ${res.length} note în toleranță.` + (worst.length ? ` Cele mai departe: ${worst.slice(0, 3).map((x) => `${midiName(sl()[x.i].midi)} (${off(x.c as number)})`).join(', ')}.` : ' Toate pe loc.') + (res.some((c) => c === null) ? ' Unde e liniuță nu te-am auzit clar.' : '');
     next.replaceChildren(k + 1 < o.roots.length
       ? btn('Urcă un semiton ›', () => { k++; next.replaceChildren(); paint(); status.textContent = 'Apasă „Cânt” când ești gata.'; }, 'btn primary')
-      : btn('Vezi rezumatul ›', () => o.onDone(scores), 'btn primary'),
+      : btn(o.doneLabel ?? 'Vezi rezumatul ›', () => o.onDone(scores), 'btn primary'),
       btn('↻ Refă', () => { scores.pop(); next.replaceChildren(); paint(); }));
   };
   const sing = async () => {

@@ -1,10 +1,11 @@
-// Generează instrucțiunile din „Începe aici” cu vocea ElevenLabs a lui Rareș („Rareș Pantis povestitor”).
+// Generează instrucțiunile din „Începe aici” și din încălzirea vocală cu vocea ElevenLabs a lui Rareș („Rareș Pantis povestitor”).
 // Rulează doar în GitHub Actions, cu secretul ELEVENLABS_API_KEY: cheia nu ajunge niciodată în aplicație.
 // Face doar clipurile care lipsesc (text schimbat = clip nou) și șterge clipurile rămase fără text.
 // Opțional: ELEVENLABS_VOICE_ID (sare peste căutarea după nume), ELEVENLABS_MODEL, REFA=1 (le reface pe toate).
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { GUIDED } from '../src/scena/guided.ts';
 import { sayHash } from '../src/scena/media.ts';
+import { WARM_SAYS } from '../src/voce/incalzire.ts';
 
 const API = 'https://api.elevenlabs.io/v1';
 const OUT = 'public/voce';
@@ -56,6 +57,8 @@ if (!key) {
 }
 const lines = new Map<string, string>();
 for (const g of GUIDED) for (const s of g.steps) lines.set(sayHash(s.say), s.say);
+// ghidul de încălzire vocală din tab-ul Voce
+for (const t of WARM_SAYS) lines.set(sayHash(t), t);
 mkdirSync(OUT, { recursive: true });
 
 const voice = await findVoice();

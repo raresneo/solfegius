@@ -6,7 +6,7 @@ export type Health = 'bine' | 'obosita' | 'raguseala';
 
 export interface Session {
   at: number;
-  kind: 'nota' | 'vocaliza' | 'messa' | 'agilitate' | 'ambitus' | 'plasare' | 'vibrato' | 'sirena' | 'staccato' | 'suflu';
+  kind: 'nota' | 'vocaliza' | 'messa' | 'agilitate' | 'ambitus' | 'plasare' | 'vibrato' | 'sirena' | 'staccato' | 'suflu' | 'incalzire';
   /** scor 0..1 */
   score: number;
   /** pe scurt, ce s-a măsurat */
@@ -27,13 +27,15 @@ export interface VoiceProfile {
   check: { day: string; health: Health } | null;
   /** secunde cu microfonul pornit, pe zi */
   load: { day: string; sec: number };
+  /** încălzirea: nota de pornire aleasă (fără ambitus măsurat) și mutarea „mai jos / mai sus”, în semitonuri */
+  warm: { base: number | null; shift: number };
 }
 
 export const VOICE_KEY = 'solfegius.voce.v1';
 export const dayKey = (d = new Date()): string => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 export function freshVoice(): VoiceProfile {
-  return { v: 1, level: 1, placed: false, tol: 50, streak: 0, range: null, vib: [], sessions: [], check: null, load: { day: dayKey(), sec: 0 } };
+  return { v: 1, level: 1, placed: false, tol: 50, streak: 0, range: null, vib: [], sessions: [], check: null, load: { day: dayKey(), sec: 0 }, warm: { base: null, shift: 0 } };
 }
 
 export function loadVoice(): VoiceProfile {

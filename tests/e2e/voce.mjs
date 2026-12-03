@@ -78,7 +78,8 @@ await step('hub: întrebarea despre voce, profilul V1, testul de plasare, exerci
   if (await page.locator('.vc-check').count()) throw new Error('întrebarea a rămas după răspuns');
   await page.getByText('🎯 Test de plasare (~4 min)').waitFor();
   const items = await page.locator('.vc-item').count();
-  if (items !== 10) throw new Error(`${items} exerciții, nu 10 (ambitus, notă, vocaliză, messa, agilitate, cântă din auz, plus patru de tehnică)`);
+  if (items !== 11) throw new Error(`${items} exerciții, nu 11 (încălzire, ambitus, notă, vocaliză, messa, agilitate, cântă din auz, plus patru de tehnică)`);
+  if (!/Încălzire ghidată/.test((await page.locator('.vc-item').first().textContent()) ?? '')) throw new Error('încălzirea nu e prima în antrenamentul de azi');
   if ((await page.locator('.vc-item.locked').count()) !== 2) throw new Error('messa și agilitatea nu sunt marcate pentru V5+ și V6+');
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/v01-hub.png` });
@@ -268,6 +269,111 @@ await step('sirena, atacul curat, suflul lung: nota fixă a microfonului dă ver
   if (!(prof.sessions.at(-1).kind === 'suflu' && prof.sessions.at(-1).stats.sec >= 4)) throw new Error('suflul nu s-a salvat');
   await page.goto(base + '#/voce');
   if ((await page.locator('.vc-item', { hasText: 'Suflul lung' }).locator('.badge').textContent()) !== '✓ azi') throw new Error('suflul nu e bifat azi');
+});
+
+await step('încălzirea ghidată: prima pe cartonașul de azi; fără ambitus alegi vocea; scurtă sau completă; ghidul vocal se oprește', async () => {
+  await page.goto(base);
+  await seedProfile({ range: null });
+  await page.reload();
+  const card = page.locator('.vc-home');
+  if (!/Urmează azi: Încălzire ghidată/.test((await card.textContent()) ?? '')) throw new Error(`cartonașul: ${await card.textContent()}`);
+  if ((await card.getAttribute('href')) !== '#/voce/incalzire') throw new Error('cartonașul nu duce la încălzire');
+  await card.click();
+  await page.getByText('▶ Începe încălzirea').waitFor();
+  if (await page.locator('.tabbar').isVisible()) throw new Error('bara de jos trebuie ascunsă în încălzire');
+  if (!(await page.getByText('▶ Începe încălzirea').isDisabled())) throw new Error('fără ambitus și fără alegere, încălzirea nu pornește');
+  if ((await page.locator('.wu-list li').count()) !== 7) throw new Error('varianta completă are 7 pași');
+  await page.getByText('Voce gravă · Do³').click();
+  if (await page.getByText('▶ Începe încălzirea').isDisabled()) throw new Error('după alegerea vocii, încălzirea pornește');
+  await page.locator('.seg-b', { hasText: 'Scurtă' }).click();
+  if ((await page.locator('.wu-list li').count()) !== 4) throw new Error('varianta scurtă are 4 pași');
+  await page.getByText('4 pași, în jur de 4 minute').waitFor();
+  const voice = page.locator('.wu-voice .btn');
+  const before = (await voice.textContent()) ?? '';
+  await voice.click();
+  const after = (await voice.textContent()) ?? '';
+  if (before === after || !/Ghidul vocal: (pornit|oprit)/.test(after)) throw new Error(`ghidul vocal: ${before} -> ${after}`);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${SHOTS}/v15-incalzire-intro.png`, fullPage: true });
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  if (prof.warm?.base !== 48) throw new Error(`alegerea vocii nu s-a păstrat: ${JSON.stringify(prof.warm)}`);
+});
+
+await step('încălzirea scurtă cap-coadă: cercul de respirație, buzele vibrate, mormăitul după pian, nota de control, „Vocea e caldă”', async () => {
+  await page.goto(base);
+  await seedProfile();
+  await page.evaluate(() => localStorage.setItem('solfegius.scena.voce', '0'));
+  await page.goto(base + '#/voce');
+  await page.locator('.vc-item').first().waitFor();
+  await page.goto(base + '#/voce/incalzire');
+  await page.getByText('🔇 Ghidul vocal: oprit').waitFor();
+  if (await page.locator('.wu-base').count()) throw new Error('cu ambitus măsurat nu mai întrebăm de voce');
+  await page.locator('.seg-b', { hasText: 'Scurtă' }).click();
+  await page.getByText('▶ Începe încălzirea').click();
+
+  // 1. Aerul: cercul numără inspirația, apoi expirația pe „sss”; îl sărim
+  await page.getByText('Pasul 1 din 4').waitFor();
+  await page.locator('.ex-title', { hasText: 'Aerul' }).waitFor();
+  if (!/La ce ajută/.test((await page.locator('.wu-why').textContent()) ?? '')) throw new Error('lipsește „La ce ajută”');
+  await page.locator('.g-pacer-word', { hasText: /^inspiră \d$/ }).waitFor({ timeout: 4000 });
+  await page.locator('.g-pacer-word', { hasText: /^sss \d$/ }).waitFor({ timeout: 7000 });
+  await page.screenshot({ path: `${SHOTS}/v16-incalzire-aer.png`, fullPage: true });
+  await page.getByText('Sari peste ›').click();
+
+  // 2. Buzele vibrate: două alunecări; microfonul dă o notă fixă, deci verdictul cere să o întinzi
+  await page.locator('.ex-title', { hasText: 'Buzele vibrate' }).waitFor();
+  for (const last of [false, true]) {
+    await page.getByText('🎙 Cânt').click();
+    await page.getByText('■ Gata').waitFor({ timeout: 8000 });
+    await page.waitForTimeout(2200);
+    await page.getByText('■ Gata').click();
+    await page.locator('.vc-card', { hasText: 'Ai rămas în jurul notei Do⁴.' }).waitFor({ timeout: 5000 });
+    if (!last) {
+      await page.getByText('Sari restul pasului ›').waitFor();
+      await page.getByText('Mai departe ›').click();
+    }
+  }
+  if (await page.locator('.wu-skip').isVisible()) throw new Error('la pas complet rămâne doar butonul exercițiului');
+  await page.locator('.wu-do').getByText('Pasul următor ›').click();
+
+  // 3. Mormăitul: tonica se mută, apoi cânți după pian
+  await page.locator('.ex-title', { hasText: 'Mormăit pe cinci note' }).waitFor();
+  await page.getByText('Tonica: Do⁴').waitFor();
+  await page.getByText('Mai sus +').click();
+  await page.getByText('Tonica: Do#⁴').waitFor();
+  await page.getByText('− Mai jos').click();
+  await page.getByText('Tonica: Do⁴').waitFor();
+  if ((await page.locator('.vc-chip').count()) !== 5) throw new Error('tiparul are cinci note');
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-status', { hasText: 'note în toleranță' }).waitFor({ timeout: 25000 });
+  const chips = await page.locator('.vc-chip').evaluateAll((els) => els.map((e) => e.className));
+  if (!/ok/.test(chips[4]) || !/bad/.test(chips[0])) throw new Error(`doar ultima notă (Do) e cea cântată: ${chips.join(' | ')}`);
+  await page.screenshot({ path: `${SHOTS}/v17-incalzire-mormait.png`, fullPage: true });
+  await page.locator('.wu-do').getByText('Pasul următor ›').click();
+
+  // 4. Nota de control
+  await page.locator('.ex-title', { hasText: 'Nota de control' }).waitFor();
+  await page.getByText('🎙 Cânt').click();
+  await page.locator('.vc-card', { hasText: 'Notă reușită' }).waitFor({ timeout: 12000 });
+  await page.locator('.wu-do').getByText('Pasul următor ›').click();
+
+  // Rezumatul
+  await page.locator('.vc-verdict', { hasText: '✓ Vocea e caldă' }).waitFor({ timeout: 5000 });
+  const sum = (await page.locator('.vc-card').textContent()) ?? '';
+  for (const want of [/Ai făcut 3 din 4 pași\. Sărit: Aerul\./, /Tiparele cântate: 20% din note pe loc/, /Nota de control: stabilă/, /Poți trece la antrenament/]) {
+    if (!want.test(sum)) throw new Error(`rezumat fără ${want}: ${sum}`);
+  }
+  if (/În alunecări/.test(sum)) throw new Error('alunecarea pe loc nu se laudă');
+  const nx = page.getByText('Urmează: Nota ținută ›');
+  if ((await nx.getAttribute('href')) !== '#/voce/nota') throw new Error('rezumatul nu duce la următorul exercițiu');
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${SHOTS}/v18-incalzire-rezumat.png`, fullPage: true });
+  const prof = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY);
+  const s = prof.sessions.at(-1);
+  if (s.kind !== 'incalzire' || s.score !== 0.75) throw new Error(`sesiunea: ${JSON.stringify(s)}`);
+  if (!(prof.load.sec > 5)) throw new Error('minutele cântate nu s-au adunat');
+  await page.goto(base + '#/voce');
+  if (!/✓ azi/.test((await page.locator('.vc-item').first().textContent()) ?? '')) throw new Error('încălzirea nu apare ca făcută azi');
 });
 
 await step('istoricul și minutele de azi apar în hub', async () => {

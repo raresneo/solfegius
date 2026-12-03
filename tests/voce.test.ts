@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { ARTS, GUIDED } from '../src/scena/guided.ts';
 import { FOTO, FOTO_ARTS, FOTO_PICS, OVERLAY, sayHash } from '../src/scena/media.ts';
+import { WARM_SAYS } from '../src/voce/incalzire.ts';
 
 const says = GUIDED.flatMap((g) => g.steps.map((s) => s.say));
 
@@ -32,12 +33,20 @@ test('sursele pozelor: doar pași cu poză, doar https', () => {
   }
 });
 
-test('clipurile generate acoperă exact instrucțiunile actuale', () => {
+test('clipurile generate: toate instrucțiunile din „Începe aici”; ghidul de încălzire le are pe toate sau pe niciuna', () => {
   const idx = 'public/voce/index.json';
   if (!existsSync(idx)) return;
   const m = JSON.parse(readFileSync(idx, 'utf8')) as { voice: string; clips: string[] };
   assert.ok(m.voice.length > 0);
-  assert.deepEqual([...m.clips].sort(), [...new Set(says.map(sayHash))].sort(), 'clipurile nu se potrivesc cu textul: rulează media.yml');
+  const guided = new Set(says.map(sayHash));
+  const warm = new Set(WARM_SAYS.map(sayHash));
+  const clips = new Set(m.clips);
+  assert.deepEqual([...guided].filter((h) => !clips.has(h)), [], 'lipsesc clipuri pentru pașii ghidați: rulează media.yml');
+  assert.deepEqual(m.clips.filter((h) => !guided.has(h) && !warm.has(h)), [], 'clipuri rămase fără text: rulează media.yml');
+  // fără clipuri, încălzirea e citită de vocea telefonului; cu o parte din ele ar suna în două voci
+  const have = [...warm].filter((h) => clips.has(h)).length;
+  assert.ok(have === 0 || have === warm.size, `încălzirea are ${have} din ${warm.size} clipuri: rulează media.yml`);
+  assert.equal([...warm].filter((h) => guided.has(h)).length, 0, 'un text de încălzire are aceeași cheie ca un pas ghidat');
   const files = readdirSync('public/voce').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)).sort();
   assert.deepEqual(files, [...m.clips].sort());
 });

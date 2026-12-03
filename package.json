@@ -1,6 +1,6 @@
 {
   "name": "solfegius",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "Solfegiu de la zero, antrenori adaptivi de voce și de auz și pregătirea artistului liric (Stanislavski), interactiv. PWA fără dependențe la rulare.",
   "type": "module",
