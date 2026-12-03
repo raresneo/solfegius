@@ -15,17 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Instrumente
         shell: bash
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q fonttools
+          { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && pip install -q fonttools; } 2>&1 | tee /tmp/1-instrumente.txt
       - name: Pianul (Salamander Grand Piano V3, CC BY 3.0)
         shell: bash
-        run: bash scripts/pian.sh 2>&1 | tee /tmp/pian.log
+        run: bash scripts/pian.sh 2>&1 | tee /tmp/2-pian.txt
       - name: Semnele de partitură (Bravura, SIL OFL 1.1)
         shell: bash
-        run: /tmp/venv/bin/python scripts/glifuri.py 2>&1 | tee /tmp/glifuri.log
+        run: python scripts/glifuri.py 2>&1 | tee /tmp/3-glifuri.txt
       - name: Commit
         if: always()
         shell: bash
@@ -33,11 +35,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "${{ job.status }}" = "success" ]; then
-            git rm -q --ignore-unmatch media/surse.log
+            git rm -q --ignore-unmatch media/surse-jurnal.txt
             git add public/pian src/lib/glyphs.ts
           else
-            cat /tmp/pian.log /tmp/glifuri.log 2>/dev/null | tail -60 > media/surse.log || true
-            git add media/surse.log
+            # la eșec rămâne în ramură jurnalul, ca să se vadă ce a picat
+            for f in /tmp/1-instrumente.txt /tmp/2-pian.txt /tmp/3-glifuri.txt; do
+              if [ -f "$f" ]; then echo "== $f"; tail -40 "$f"; fi
+            done > media/surse-jurnal.txt
+            git add media/surse-jurnal.txt
           fi
           if git diff --cached --quiet; then echo "nimic nou"; exit 0; fi
           git commit -m "surse: pianul și semnele de partitură"

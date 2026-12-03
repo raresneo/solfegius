@@ -19,8 +19,9 @@ for item in $NOTES; do
   IFS=: read -r name midi secs <<<"$item"
   f="$TMP/$midi.flac"
   if [ ! -s "$f" ]; then curl -fsSL --retry 3 -o "$f" "$SRC/${name/\#/%23}v$VEL.flac"; fi
-  m=$(ffmpeg -hide_banner -nostdin -i "$f" -af "$(chain "$secs"),volumedetect" -f null - 2>&1 | awk '/max_volume/ {print $(NF-1)}')
-  [ -n "$m" ] || { echo "nu pot măsura $name" >&2; exit 1; }
+  log=$(ffmpeg -hide_banner -nostdin -i "$f" -af "$(chain "$secs"),volumedetect" -f null - 2>&1) || { echo "$log" | tail -5 >&2; exit 1; }
+  m=$(awk '/max_volume/ {print $(NF-1)}' <<<"$log")
+  [ -n "$m" ] || { echo "nu pot măsura $name" >&2; echo "$log" | tail -5 >&2; exit 1; }
   top=$(awk "BEGIN{print ($m>$top)?$m:$top}")
 done
 gain=$(awk "BEGIN{print -1.5-($top)}")
