@@ -3,7 +3,7 @@
 și le scrie ca trasee SVG în src/lib/glyphs.ts, împreună cu dimensiunile și ancorele din metadatele SMuFL.
 Aplicația nu încarcă niciun font la rulare. Vezi docs/LICENTE.md.
 Rulare: python3 scripts/glifuri.py   (are nevoie de fonttools)"""
-import json, os, sys, urllib.request
+import json, os, sys, urllib.error, urllib.request
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -20,22 +20,30 @@ GLYPHS = {
     "restWhole": 0xE4E3, "restHalf": 0xE4E4, "restQuarter": 0xE4E5, "rest8th": 0xE4E6, "rest16th": 0xE4E7,
 }
 
-def fetch(name, env):
+def fetch(names, env):
+    """Calea din variabila de mediu, altfel descarcă primul nume care există (metadatele și-au schimbat numele între versiuni)."""
     path = os.environ.get(env)
     if path:
         return path
-    path = os.path.join(os.environ.get("TMPDIR", "/tmp"), os.path.basename(name))
-    if not os.path.exists(path):
-        urllib.request.urlretrieve(BASE + name, path)
-    return path
+    err = None
+    for name in names:
+        path = os.path.join(os.environ.get("TMPDIR", "/tmp"), os.path.basename(name))
+        if os.path.exists(path):
+            return path
+        try:
+            urllib.request.urlretrieve(BASE + name, path)
+            return path
+        except urllib.error.HTTPError as e:
+            err = e
+    sys.exit(f"nu pot descărca {names}: {err}")
 
 def num(v):
     r = round(float(v), 3)
     return str(int(r)) if r == int(r) else str(r)
 
 def main(out="src/lib/glyphs.ts"):
-    font = TTFont(fetch("otf/Bravura.otf", "BRAVURA_OTF"))
-    meta = json.load(open(fetch("bravura_metadata.json", "BRAVURA_META"), encoding="utf-8"))
+    font = TTFont(fetch(["otf/Bravura.otf"], "BRAVURA_OTF"))
+    meta = json.load(open(fetch(["Bravura.json", "bravura_metadata.json"], "BRAVURA_META"), encoding="utf-8"))
     cmap, gs, upm = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
     boxes, anchors, eng = meta.get("glyphBBoxes", {}), meta.get("glyphsWithAnchors", {}), meta.get("engravingDefaults", {})
     rows = []
