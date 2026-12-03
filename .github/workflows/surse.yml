@@ -1,0 +1,44 @@
+name: surse
+# Reface pianul (public/pian) și semnele de partitură (src/lib/glyphs.ts) din sursele lor libere.
+# Pornește manual (Actions › surse › Run workflow) sau când se schimbă media/surse.txt pe o ramură.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['media/surse.txt']
+permissions:
+  contents: write
+concurrency:
+  group: surse-${{ github.ref }}
+jobs:
+  surse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instrumente
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q fonttools
+      - name: Pianul (Salamander Grand Piano V3, CC BY 3.0)
+        shell: bash
+        run: bash scripts/pian.sh 2>&1 | tee /tmp/pian.log
+      - name: Semnele de partitură (Bravura, SIL OFL 1.1)
+        shell: bash
+        run: /tmp/venv/bin/python scripts/glifuri.py 2>&1 | tee /tmp/glifuri.log
+      - name: Commit
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ job.status }}" = "success" ]; then
+            git rm -q --ignore-unmatch media/surse.log
+            git add public/pian src/lib/glyphs.ts
+          else
+            cat /tmp/pian.log /tmp/glifuri.log 2>/dev/null | tail -60 > media/surse.log || true
+            git add media/surse.log
+          fi
+          if git diff --cached --quiet; then echo "nimic nou"; exit 0; fi
+          git commit -m "surse: pianul și semnele de partitură"
+          git push origin HEAD:${{ github.ref_name }}
