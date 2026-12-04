@@ -1,0 +1,28 @@
+name: scena-import
+# Import de o singură dată: aduce pachetul v0.10.0 în ramură, apoi se șterge singur.
+on:
+  push:
+    branches: ['feat/v0.10.0-instrumente']
+    paths: ['.github/workflows/scena-import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/pachet.txt 'https://search.clickup-eu.com/workspaces/90151068705/files/BO7D7oyUuQ_arGpZ08soYGcs7Q6ci8-2TQ6joPe9zHY'
+          echo '861b54bdbebd232bd53eb834a0df48437583b685ae2bd696ee60126ed88bef4e  /tmp/pachet.txt' | sha256sum -c -
+          base64 -d /tmp/pachet.txt > /tmp/pachet.tgz
+          echo '43997b048d7c950ec05ca991924085cebcf5d269d8dfde51f428db408d5af4be  /tmp/pachet.tgz' | sha256sum -c -
+          tar -xzf /tmp/pachet.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/scena-import.yml
+          git add -A
+          git commit -m "feat: pian real, partitura gravata, claviatura, instrumentele orchestrei, analiza de vibrato reparata (v0.10.0)"
+          git push origin HEAD:feat/v0.10.0-instrumente
