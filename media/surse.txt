@@ -1,3 +1,4 @@
 Surse 1: pianul (Salamander Grand Piano V3, strat 10, 19 note) și semnele de partitură (Bravura), 03.12.2026
 Surse 2: a doua încercare, cu jurnal la eșec
 Surse 3: metadatele fontului se numesc acum Bravura.json
+Surse 4: pianul pe un singur microfon (mono), cel la care nota se aude mai tare
