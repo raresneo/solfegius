@@ -1,0 +1,342 @@
+{
+ "sounds": {
+  "source": "VSCO 2 Community Edition, Versilian Studios (Sam Gossner, Simon Dalzell), CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE"
+ },
+ "instruments": [
+  {
+   "id": "vioara",
+   "photo": {
+    "title": "File:Violin VL100.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Violin_VL100.png",
+    "author": "Just plain Bill",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   "sounds": [
+    {
+     "file": "vioara-1.mp3",
+     "source": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E4_f.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "vioara-2.mp3",
+     "source": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_f.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "vioara-3.mp3",
+     "source": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E6_f.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "violoncel",
+   "photo": {
+    "title": "File:Cello front side.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Cello_front_side.png",
+    "author": "Georg Feitscher",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+   },
+   "sounds": [
+    {
+     "file": "violoncel-1.mp3",
+     "source": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "violoncel-2.mp3",
+     "source": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "violoncel-3.mp3",
+     "source": "Strings/Cello Section/susvib/susvib_B3_v1_1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "contrabas",
+   "photo": {
+    "title": "File:AGK bass1 full.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:AGK_bass1_full.jpg",
+    "author": "User:AndrewKepert",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "sounds": [
+    {
+     "file": "contrabas-1.mp3",
+     "source": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v1_rr1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "contrabas-2.mp3",
+     "source": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#1_v1_rr1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "contrabas-3.mp3",
+     "source": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E2_v1_rr1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "harpa",
+   "photo": {
+    "title": "File:Harp MET 1971.152.2.jpeg",
+    "page": "https://commons.wikimedia.org/wiki/File:Harp_MET_1971.152.2.jpeg",
+    "author": "Creator:J. F. Brown & Co.",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   "sounds": [
+    {
+     "file": "harpa-1.mp3",
+     "source": "Strings/Harp/KSHarp_F2_mf.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "harpa-2.mp3",
+     "source": "Strings/Harp/KSHarp_F4_mf.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "harpa-3.mp3",
+     "source": "Strings/Harp/KSHarp_F6_mf.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "flaut",
+   "photo": {
+    "title": "File:Yamaha Flute YFL-482H.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Flute_YFL-482H.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "flaut-1.mp3",
+     "source": "Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "flaut-2.mp3",
+     "source": "Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "flaut-3.mp3",
+     "source": "Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "oboi",
+   "photo": {
+    "title": "File:Yamaha Oboe YOB-831.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Oboe_YOB-831.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "oboi-1.mp3",
+     "source": "Woodwinds/Oboe/Vib/Oboe_Vib_F3_v1_Main.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "oboi-2.mp3",
+     "source": "Woodwinds/Oboe/Vib/Oboe_Vib_D4_v1_Main.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "oboi-3.mp3",
+     "source": "Woodwinds/Oboe/Vib/Oboe_Vib_A#4_v1_Main.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "clarinet",
+   "photo": {
+    "title": "File:Yamaha Clarinet YCL-457II-22.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Clarinet_YCL-457II-22.png",
+    "author": "File:Yamaha Clarinet YCL-457II-22.tiff: Yamaha Corporation; remove backround: Habitator terrae",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "clarinet-1.mp3",
+     "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v1_rr1_sum.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "clarinet-2.mp3",
+     "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "clarinet-3.mp3",
+     "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v1_rr1_sum.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fagot",
+   "photo": {
+    "title": "File:Yamaha Bassoon YFG-812 II.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Bassoon_YFG-812_II.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "fagot-1.mp3",
+     "source": "Woodwinds/Bassoon/vib/PSBassoon_C2_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "fagot-2.mp3",
+     "source": "Woodwinds/Bassoon/vib/PSBassoon_A2_v2_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "fagot-3.mp3",
+     "source": "Woodwinds/Bassoon/vib/PSBassoon_G3_v1_1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "corn",
+   "photo": {
+    "title": "File:Yamaha Horn YHR-667V.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Horn_YHR-667V.png",
+    "author": "File:Yamaha Horn YHR-667V.tif: Yamaha Corporation; remove backround: Habitator terrae",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "corn-1.mp3",
+     "source": "Brass/F Horn/sus/MOHorn_sus_D#1_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "corn-2.mp3",
+     "source": "Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "corn-3.mp3",
+     "source": "Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "trompeta",
+   "photo": {
+    "title": "File:Yamaha Trumpet YTR-8335LA.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "trompeta-1.mp3",
+     "source": "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C3_v1_rr1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "trompeta-2.mp3",
+     "source": "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_G3_v1_rr1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "trompeta-3.mp3",
+     "source": "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F4_v1_rr1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "trombon",
+   "photo": {
+    "title": "File:Yamaha Tenor trombone YSL-882OR.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Tenor_trombone_YSL-882OR.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "trombon-1.mp3",
+     "source": "Brass/Tenor Trombone/vib/tenortbn_vib_A#1_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "trombon-2.mp3",
+     "source": "Brass/Tenor Trombone/vib/tenortbn_vib_F2_v1_1.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "trombon-3.mp3",
+     "source": "Brass/Tenor Trombone/vib/tenortbn_vib_C3_v1_1.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "tuba",
+   "photo": {
+    "title": "File:Yamaha Contrabass tuba YBB-641.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamaha_Contrabass_tuba_YBB-641.tif",
+    "author": "Yamaha Corporation",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "sounds": [
+    {
+     "file": "tuba-1.mp3",
+     "source": "Brass/Tuba/sus/Tuba3_sus_D#1_v1_rr1_Mid.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "tuba-2.mp3",
+     "source": "Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "tuba-3.mp3",
+     "source": "Brass/Tuba/sus/Tuba3_sus_F2_v1_rr1_Mid.wav",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "timpani",
+   "photo": {
+    "title": "File:Dresden - Timpani kettle drums in the Semper Opera House - 2517.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Dresden_-_Timpani_kettle_drums_in_the_Semper_Opera_House_-_2517.jpg",
+    "author": "Jorge Royan",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  }
+ ]
+}
