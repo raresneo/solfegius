@@ -88,11 +88,11 @@
   {
    "id": "harpa",
    "photo": {
-    "title": "File:Harp MET 1971.152.2.jpeg",
-    "page": "https://commons.wikimedia.org/wiki/File:Harp_MET_1971.152.2.jpeg",
-    "author": "Creator:J. F. Brown & Co.",
-    "licence": "CC0",
-    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    "title": "File:Doubleactionpedalharp.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Doubleactionpedalharp.jpg",
+    "author": "Quiet Archiver",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
    },
    "sounds": [
     {
@@ -331,12 +331,29 @@
   {
    "id": "timpani",
    "photo": {
-    "title": "File:Dresden - Timpani kettle drums in the Semper Opera House - 2517.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Dresden_-_Timpani_kettle_drums_in_the_Semper_Opera_House_-_2517.jpg",
-    "author": "Jorge Royan",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
-   }
+    "title": "File:Civic Orchestra of Chicago Timpani.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Civic_Orchestra_of_Chicago_Timpani.jpg",
+    "author": "sheila miguez from Chicago, IL",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+   },
+   "sounds": [
+    {
+     "file": "timpani-1.mp3",
+     "source": "Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "timpani-2.mp3",
+     "source": "Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav",
+     "seconds": 1.8
+    },
+    {
+     "file": "timpani-3.mp3",
+     "source": "Percussion/Timpani/Timpani5_Hit_v3_rr1_Sum.wav",
+     "seconds": 1.8
+    }
+   ]
   }
  ]
 }
