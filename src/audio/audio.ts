@@ -1,7 +1,9 @@
-// Sunet: sinteză simplă tip pian (Web Audio), metronom, cadență de acordaj. Fără fișiere audio.
+// Sunet: pian real (note înregistrate, public/pian) cu o sală discretă, metronom, cadență de acordaj.
+// Până se încarcă înregistrările, sau dacă lipsesc, cântă pianul sintetizat de dinainte.
 import { midiToFreq, parseNote, CADENCE_C } from '../lib/theory.ts';
 import type { MNote } from '../lib/notation.ts';
 import { toOnsets } from '../lib/notation.ts';
+import { PIANO_NOTES, onsetIndex, panFor, pickSample, roomImpulse } from '../lib/piano.ts';
 
 type AC = AudioContext;
 let ctx: AC | null = null;
@@ -52,10 +54,128 @@ export function audioCtx(): AC {
     if (!Ctor) throw new Error('Browserul nu suportă Web Audio');
     ctx = new Ctor();
   }
+  void loadPiano();
   // iOS pune contextul pe „interrupted” după un apel, Siri sau o notificare: îl repornim la următorul gest
   const st = ctx.state as string;
   if (st === 'suspended' || st === 'interrupted') void ctx.resume().catch(() => undefined);
   return ctx;
+}
+
+// ───────── pianul real ─────────
+
+interface Sample {
+  buf: AudioBuffer;
+  /** secunde de liniște înaintea atacului (vezi onsetIndex) */
+  at: number;
+}
+
+const samples = new Map<number, Sample>();
+let pianoLoad: Promise<boolean> | null = null;
+let pianoTried = 0;
+
+/** Cât de tare e o notă înregistrată față de `gain`-ul cerut: potrivit după tăria pianului sintetizat. */
+const PIANO_LEVEL = 2;
+/** Cât din sunet merge în sală. Discret: se simte, nu se aude ca efect. */
+const ROOM_SEND = 0.16;
+
+/** true când cântă pianul real, nu cel sintetizat. */
+export function pianoReady(): boolean {
+  return samples.size > 0;
+}
+
+function decode(data: ArrayBuffer): Promise<AudioBuffer> {
+  const W = window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext };
+  const Ctor = window.OfflineAudioContext ?? W.webkitOfflineAudioContext;
+  if (!Ctor) return Promise.reject(new Error('fără decodor'));
+  // context „offline”: decodează fără gest de la utilizator, iar rezultatul merge în orice AudioContext de după
+  const off = new Ctor(2, 1, 44100);
+  return new Promise((res, rej) => {
+    const p = off.decodeAudioData(data, res, rej) as Promise<AudioBuffer> | undefined;
+    p?.then(res, rej);
+  });
+}
+
+/**
+ * Aduce și decodează notele de pian. Se poate chema oricând și de oricâte ori: a doua oară nu mai face nimic
+ * dacă le are; dacă a eșuat (fără internet la prima deschidere), mai încearcă după jumătate de minut.
+ */
+export function loadPiano(): Promise<boolean> {
+  if (samples.size === PIANO_NOTES.length) return Promise.resolve(true);
+  if (pianoLoad) return pianoLoad;
+  if (typeof fetch !== 'function' || (pianoTried && Date.now() - pianoTried < 30000)) return Promise.resolve(samples.size > 0);
+  pianoTried = Date.now();
+  const one = async (midi: number): Promise<void> => {
+    if (samples.has(midi)) return;
+    const r = await fetch(`pian/${midi}.mp3`);
+    if (!r.ok) throw new Error(`pian/${midi}.mp3: ${r.status}`);
+    const buf = await decode(await r.arrayBuffer());
+    samples.set(midi, { buf, at: onsetIndex(buf.getChannelData(0), buf.sampleRate) / buf.sampleRate });
+  };
+  pianoLoad = Promise.allSettled(PIANO_NOTES.map(one)).then(() => {
+    pianoLoad = null;
+    return samples.size > 0;
+  });
+  return pianoLoad;
+}
+
+// ───────── înregistrări scurte (instrumentele orchestrei) ─────────
+
+const clips = new Map<string, Promise<AudioBuffer>>();
+
+/** Aduce și decodează o înregistrare, o singură dată. Dacă nu reușește, următoarea cerere încearcă din nou. */
+export function loadClip(url: string): Promise<AudioBuffer> {
+  let p = clips.get(url);
+  if (!p) {
+    p = fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error(`${url}: ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then(decode);
+    p.catch(() => clips.delete(url));
+    clips.set(url, p);
+  }
+  return p;
+}
+
+/** Redă o înregistrare. `cut`: după câte secunde e oprită (cu o stingere scurtă); null = până la capăt. */
+export function playClip(buf: AudioBuffer, start: number, dest: AudioNode, gain = 1, cut: number | null = null): void {
+  const c = dest.context as AC;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.setValueAtTime(gain, start);
+  src.connect(g).connect(dest);
+  src.start(start);
+  if (cut !== null) {
+    g.gain.setValueAtTime(gain, start + Math.max(0, cut - 0.03));
+    g.gain.linearRampToValueAtTime(0, start + cut + 0.05);
+    src.stop(start + cut + 0.08);
+  }
+}
+
+const rooms = new WeakMap<BaseAudioContext, GainNode | null>();
+
+/** Sala: o singură reverberație pe context, în care trimite fiecare voce. null dacă browserul nu o poate face. */
+function room(c: AC): GainNode | null {
+  if (rooms.has(c)) return rooms.get(c) ?? null;
+  let send: GainNode | null = null;
+  try {
+    const [l, r] = roomImpulse(c.sampleRate);
+    const ir = c.createBuffer(2, l.length, c.sampleRate);
+    ir.getChannelData(0).set(l);
+    ir.getChannelData(1).set(r);
+    const conv = c.createConvolver();
+    conv.normalize = false;
+    conv.buffer = ir;
+    send = c.createGain();
+    send.gain.value = ROOM_SEND;
+    send.connect(conv).connect(c.destination);
+  } catch {
+    send = null;
+  }
+  rooms.set(c, send);
+  return send;
 }
 
 export interface Voice {
@@ -69,6 +189,9 @@ export function newVoice(volume = 1): Voice {
   const out = c.createGain();
   out.gain.value = volume;
   out.connect(c.destination);
+  // cu microfonul pornit rămâne sec: coada sălii ar ajunge în microfon și ar fi luată drept voce
+  const wet = recording ? null : room(c);
+  if (wet) out.connect(wet);
   let stopped = false;
   return {
     out,
@@ -85,7 +208,51 @@ export function newVoice(volume = 1): Voice {
   };
 }
 
+const watchers = new WeakMap<AudioNode, (midi: number, start: number, dur: number) => void>();
+
+/**
+ * Anunță fiecare notă de pian programată pe vocea asta (înălțime, momentul în timpul audio, durată).
+ * Așa aprinde claviatura clapele exact când se aud.
+ */
+export function watchVoice(v: Voice, cb: (midi: number, start: number, dur: number) => void): void {
+  watchers.set(v.out, cb);
+}
+
+/** O notă de pian. Aceeași semnătură ca înainte: toată aplicația cântă prin ea. */
 export function tone(midi: number, start: number, dur: number, dest: AudioNode, gain = 0.22): void {
+  watchers.get(dest)?.(midi, start, dur);
+  if (!sampleTone(midi, start, dur, dest, gain)) synthTone(midi, start, dur, dest, gain);
+}
+
+function sampleTone(midi: number, start: number, dur: number, dest: AudioNode, gain: number): boolean {
+  const pick = pickSample(midi, samples.keys());
+  const s = pick && samples.get(pick.midi);
+  if (!pick || !s) return false;
+  const c = dest.context as AC;
+  const src = c.createBufferSource();
+  src.buffer = s.buf;
+  src.playbackRate.value = pick.rate;
+  const g = c.createGain();
+  const level = gain * PIANO_LEVEL * pick.gain;
+  const end = start + Math.max(dur, 0.12);
+  g.gain.setValueAtTime(level, start);
+  g.gain.setValueAtTime(level, end);
+  // amortizorul: nota se stinge repede când se ridică degetul, la fel de repede ca la pianul sintetizat
+  g.gain.exponentialRampToValueAtTime(0.0001, end + 0.2);
+  // înregistrările sunt mono (un singur microfon): nota e așezată ușor în spațiu, basul spre stânga, acutul spre dreapta
+  const pan = typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null;
+  if (pan) {
+    pan.pan.value = panFor(midi);
+    src.connect(g).connect(pan).connect(dest);
+  } else {
+    src.connect(g).connect(dest);
+  }
+  src.start(start, s.at);
+  src.stop(end + 0.25);
+  return true;
+}
+
+function synthTone(midi: number, start: number, dur: number, dest: AudioNode, gain: number): void {
   const c = dest.context as AC;
   const f = midiToFreq(midi);
   const g = c.createGain();

@@ -13,12 +13,13 @@ Merge pe iPhone ca aplicație (Safari → Partajează → Adaugă pe ecranul pri
 - **Exerciții**: citire de note, recunoașterea treptelor după cadență, intonație cu acordor, ritm bătut pe ecran, solfegii (din carte + generate) cântate cu evaluare notă cu notă
 - **Teorie pentru facultate**: fișe Armonie I–IV și Forme, cu repetiție spațiată
 - **Antrenamentul de azi**: 15–20 de minute, lecția curentă + recapitulare
+- **Instrumentele orchestrei** (în Auz): 13 instrumente cu fotografii reale și sunete reale; galerie pe familii, fișa fiecăruia și testul „Cine cântă?” în cinci etape
 
 Detalii despre surse, ce lipsea și ce urmează: [docs/CURRICULUM.md](docs/CURRICULUM.md).
 
 ## Tehnic
 
-TypeScript, zero dependențe la rulare (sunet cu Web Audio, portativ în SVG desenat de mână, detecție de înălțime YIN). Build cu esbuild în `dist/`.
+TypeScript, zero dependențe la rulare (Web Audio cu pian real înregistrat, portativ în SVG cu semne de gravură muzicală, detecție de înălțime YIN). Build cu esbuild în `dist/`.
 
 ```bash
 npm install
@@ -28,6 +29,10 @@ npx serve dist     # sau orice server static
 ```
 
 Structură: `src/lib` (teorie, notație, ritm, generator, pitch, SRS, portativ: logică pură, testată), `src/audio` (sinteză, metronom, microfon), `src/data` (lecții, solfegii transcrise, fișe), `src/ui` (ecrane și exerciții).
+
+**Pian și partitură:** notele de pian (`public/pian`) și semnele de partitură (`src/lib/glyphs.ts`) vin din surse libere și se refac cu `scripts/pian.sh` și `scripts/glifuri.py` (pe GitHub: workflow-ul `surse`). Licențe și ce am schimbat: [docs/LICENTE.md](docs/LICENTE.md).
+
+**Instrumentele orchestrei:** fotografiile (Wikimedia Commons) și sunetele (VSCO 2 Community Edition, CC0) din `public/instrumente` se refac cu `scripts/instrumente.py` din lista `scripts/instrumente.json` (pe GitHub: workflow-ul `instrumente`). Scriptul respinge orice fotografie fără licență liberă și scrie autorul și licența în `public/instrumente/index.json`.
 
 **Deploy (Vercel):** framework „Other”, build `npm run build`, output `dist` (setat în `vercel.json`).
 

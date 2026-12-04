@@ -36,7 +36,7 @@ test('cuprinsul cărții e complet: lecțiile 1–35', () => {
 test('portativul randează câte un cap de notă pentru fiecare notă', () => {
   const m = parseMelody(bookMelody('l3-s3').source);
   const out = renderStaff({ notes: m.notes, time: m.time, width: 360 });
-  const heads = (out.svg.match(/<ellipse/g) ?? []).length;
+  const heads = (out.svg.match(/ data-i="/g) ?? []).length;
   assert.equal(heads, m.notes.filter((n) => n.pitch).length);
   assert.ok(out.positions.every((p) => p.x > 30 && p.x < 360));
 });

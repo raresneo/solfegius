@@ -9,7 +9,9 @@ import type { Melody, MNote } from '../../lib/notation.ts';
 import { LEVELS, levelPool } from '../../lib/melodyGen.ts';
 import { dictationPhrase, gradeDictation, poolLabels } from '../../lib/dictation.ts';
 import type { DictationGrade } from '../../lib/dictation.ts';
-import { roName } from '../../lib/theory.ts';
+import { parseNote, roName } from '../../lib/theory.ts';
+import { answerMode, keyboard, modeSwitch } from '../keyboard.ts';
+import { keyboardRange } from '../../lib/keys.ts';
 import { audioCtx, newVoice, playCadence, playMelody, playNote } from '../../audio/audio.ts';
 import type { Playback, Voice } from '../../audio/audio.ts';
 
@@ -100,7 +102,7 @@ export const runDictation: Runner<DictEx> = (root, ex, ctx) => {
   };
 
   const choose = (p: string) => {
-    if (checked || cursor < 0) return;
+    if (!p || checked || cursor < 0) return;
     answers[cursor] = p;
     try {
       playNote(p, 0.5);
@@ -135,6 +137,15 @@ export const runDictation: Runner<DictEx> = (root, ex, ctx) => {
     draw();
   };
 
+  // răspunsul: butoane cu nume sau clape; pe clape răspund doar notele din lecție, restul sunt stinse
+  const byMidi = new Map(pool.map((p) => [parseNote(p).midi, p] as const));
+  const [kFrom, kTo] = keyboardRange([...byMidi.keys()]);
+  const kb = keyboard({ from: kFrom, to: kTo, only: [...byMidi.keys()], sound: false, onKey: (m) => choose(byMidi.get(m) ?? '') });
+  const names = h('div', { class: 'choices' }, pool.map((p) => h('button', { class: 'choice wide', 'data-pitch': p, onclick: () => choose(p) }, labelsFor[p])));
+  const input = h('div');
+  const drawInput = () => input.replaceChildren(modeSwitch(drawInput), answerMode() === 'clape' ? kb.el : names);
+  drawInput();
+
   box.append(
     h('p', { class: 'hint' }, 'Ascultă cadența și fraza, apoi scrie notele în ordine. Ritmul e deja scris, prima notă e dată: tu alegi doar înălțimile.'),
     staff,
@@ -143,7 +154,7 @@ export const runDictation: Runner<DictEx> = (root, ex, ctx) => {
       h('button', { class: 'btn ghost', onclick: () => play(true) }, 'Cadența + fraza'),
       h('button', { class: 'btn ghost', onclick: back }, '⌫ Șterge'),
     ),
-    h('div', { class: 'choices' }, pool.map((p) => h('button', { class: 'choice wide', 'data-pitch': p, onclick: () => choose(p) }, labelsFor[p]))),
+    input,
     h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: check }, '✓ Verifică'),
       h('button', { class: 'btn ghost', onclick: () => { stop(); fresh(); draw(); } }, '↻ Altul'),
@@ -153,5 +164,8 @@ export const runDictation: Runner<DictEx> = (root, ex, ctx) => {
   );
   fresh();
   draw();
-  return stop;
+  return () => {
+    stop();
+    kb.dispose();
+  };
 };

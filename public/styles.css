@@ -259,16 +259,21 @@ a.lesson-row:active, a.ex-row:active { transform: scale(0.98); background: var(-
 .ex-head { display: flex; align-items: center; gap: 12px; }
 .hint { color: var(--muted); font-size: 0.92rem; }
 .credit { color: var(--muted); font-size: 0.82rem; font-style: italic; margin: 0 0 6px; }
-.staff-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 6px 4px; margin: 10px 0; overflow-x: auto; text-align: center; }
+.staff-wrap {
+  /* hârtie de partitură: cerneală închisă pe foaie caldă, ca o partitură tipărită */
+  --ink: #1d1a16; --gold: #a87608; --ok: #17803d; --bad: #c2281e; --muted: #a59f92;
+  background: linear-gradient(#f7f2e6, #f1ebdc); border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 22px; padding: 6px 4px; margin: 10px 0; overflow-x: auto; text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 26px rgba(120, 95, 40, 0.1), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
 .staff-wrap.big { padding: 12px 0; animation: rise 0.3s var(--ease-out) both; }
 .staff { max-width: 100%; height: auto; color: var(--ink); }
-.st-line { stroke: #77777f; stroke-width: 1; }
-.st-bar { stroke: #8e8e96; stroke-width: 1.2; }
-.st-final { fill: #8e8e96; }
+.st-line { stroke: #4b463d; stroke-width: 1.1; }
+.st-ledger { stroke: #2b2721; stroke-width: 1.6; }
+.st-bar { stroke: #2b2721; stroke-width: 1.6; }
+.st-final { fill: #1d1a16; }
 .st-clef { color: var(--ink); }
-.st-time { font: 700 20px Georgia, 'Times New Roman', serif; fill: var(--ink); }
+.st-time { color: var(--ink); }
 .st-name { font: 600 11px -apple-system, Roboto, sans-serif; text-anchor: middle; }
-.st-acc { font-size: 17px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
 .choices.seven { grid-template-columns: repeat(4, 1fr); }
 .choices.column { grid-template-columns: 1fr; }
@@ -392,3 +397,43 @@ body[data-focus='1']::after { content: none; }
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* ───────── claviatura ───────── */
+.kb { margin: 12px 0; padding: 0 7px 8px; border-radius: 16px; background: linear-gradient(#26262b, #0e0e11 22%, #08080a); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07); animation: rise 0.3s var(--ease-out) both; }
+.kb-felt { height: 9px; margin: 0 -7px; border-radius: 16px 16px 0 0; background: linear-gradient(#17171a, #0b0b0d); border-bottom: 3px solid #7a1420; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.kb-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 0 0 7px 7px; }
+.kb-scroll::-webkit-scrollbar { display: none; }
+.kb-keys { position: relative; display: flex; height: 148px; min-width: calc(var(--n) * 27px); user-select: none; -webkit-user-select: none; touch-action: pan-x; }
+.kb-k { appearance: none; border: 0; margin: 0; padding: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+.kb-w {
+  position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: 0 0 6px 6px; color: #8d877a;
+  background: linear-gradient(#e9e6dc 0, #fbfaf5 7%, #f6f3ea 72%, #e7e2d4 93%, #cfc9b9 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.85), inset -1px 0 0 rgba(0, 0, 0, 0.2), inset 0 -7px 5px -4px rgba(0, 0, 0, 0.22);
+  display: flex; align-items: flex-end; justify-content: center; transition: transform 0.07s ease-out, filter 0.07s ease-out, background 0.12s;
+  transform-origin: top center;
+}
+.kb-w span { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.02em; padding-bottom: 9px; pointer-events: none; }
+.kb-b {
+  position: absolute; top: 0; z-index: 2; width: calc(100% / var(--n) * 0.6); height: 61%; transform: translateX(-50%); border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #050506 0, #2e2e33 16%, #1b1b1f 50%, #2a2a2f 84%, #050506 100%);
+  box-shadow: inset 0 -9px 0 -1px #2f2f35, inset 0 -10px 0 0 #4a4a52, 0 3px 4px rgba(0, 0, 0, 0.65), 0 0 0 1px #000;
+  transition: height 0.07s ease-out, filter 0.07s ease-out, background 0.12s;
+}
+.kb.live .kb-k:not(.off) { cursor: pointer; }
+.kb-w.down { transform: perspective(600px) rotateX(-2.2deg); filter: brightness(0.9); }
+.kb-b.down { height: 62.5%; filter: brightness(0.8); box-shadow: inset 0 -5px 0 -1px #2f2f35, inset 0 -6px 0 0 #4a4a52, 0 1px 2px rgba(0, 0, 0, 0.65), 0 0 0 1px #000; }
+.kb-k.off { filter: brightness(0.55) saturate(0.6); }
+.kb-w.on { background: linear-gradient(#e6d9a4 0, #f7e9a8 8%, #f0d875 74%, #d4af37 100%); color: #5d4a0d; }
+.kb-w.ok { background: linear-gradient(#bfe8cb 0, #d3f5dd 8%, #86e0a3 74%, #34c26a 100%); color: #0d4a25; }
+.kb-w.bad { background: linear-gradient(#f1c4c4 0, #fbd5d5 8%, #f59a9a 74%, #e05252 100%); color: #5a1010; }
+.kb-b.on { background: linear-gradient(90deg, #3d3108 0, #d4af37 18%, #b8921f 50%, #d4af37 82%, #3d3108 100%); box-shadow: inset 0 -9px 0 -1px #e6c658, 0 3px 4px rgba(0, 0, 0, 0.65), 0 0 0 1px #000, 0 0 12px rgba(212, 175, 55, 0.5); }
+.kb-b.ok { background: linear-gradient(90deg, #0a3318 0, #34c26a 18%, #1f9a4d 50%, #34c26a 82%, #0a3318 100%); box-shadow: inset 0 -9px 0 -1px #6fe09a, 0 3px 4px rgba(0, 0, 0, 0.65), 0 0 0 1px #000; }
+.kb-b.bad { background: linear-gradient(90deg, #3d0a0a 0, #e05252 18%, #b93232 50%, #e05252 82%, #3d0a0a 100%); box-shadow: inset 0 -9px 0 -1px #f59a9a, 0 3px 4px rgba(0, 0, 0, 0.65), 0 0 0 1px #000; }
+.kb-mode { display: flex; justify-content: center; margin: 4px 0 0; }
+.kb-mode .seg-b { min-width: 92px; }
+@media (min-width: 520px) { .kb-keys { height: 172px; } }
+@media (prefers-reduced-motion: reduce) { .kb, .kb-w, .kb-b { animation: none; transition: none; } }
+/* claviatura care doar arată (auz): mai scundă, încape toată fără derulare */
+.kb:not(.live) .kb-keys { min-width: 0; height: 96px; }
+.kb:not(.live) .kb-w span { font-size: 0.55rem; padding-bottom: 6px; }
+.credits { margin-top: 18px; font-size: 0.72rem; line-height: 1.45; }

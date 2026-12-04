@@ -1,6 +1,9 @@
 // Randare SVG a unui portativ în cheia sol, fără biblioteci externe.
+// Semnele (cheie, note, alterații, pauze, cifre) sunt contururi de gravură muzicală: vezi glyphs.ts.
 import type { MNote } from './notation.ts';
 import { parseNote, roName } from './theory.ts';
+import { ENGRAVING, GLYPHS, UNITS_PER_SPACE } from './glyphs.ts';
+import type { Glyph, GlyphName } from './glyphs.ts';
 
 export type NoteState = 'current' | 'ok' | 'bad' | 'hint';
 
@@ -37,8 +40,50 @@ const COLORS: Record<NoteState | 'default', string> = {
   hint: 'var(--muted, #9a958a)',
 };
 
+const UNIT = GAP / UNITS_PER_SPACE;
+/** grosimi și distanțe de gravură, în pixeli la GAP = 10 */
+const STEM_W = ENGRAVING.stemThickness * GAP;
+const BEAM_H = ENGRAVING.beamThickness * GAP;
+const STEM_LEN = 3.5 * GAP;
+const LEDGER_EXT = ENGRAVING.legerLineExtension * GAP;
+const ACC_GAP = 0.25 * GAP;
+/** loc în plus înaintea unei note cu alterație */
+const ACC_ROOM = 13;
+
+/** Un semn gravat, cu originea lui (stânga, linia de bază) la x, y. */
+function glyph(name: GlyphName, x: number, y: number, fill: string, extra = ''): string {
+  return `<path d="${GLYPHS[name].d}" transform="translate(${r2(x)} ${r2(y)}) scale(${UNIT})" fill="${fill}"${extra}/>`;
+}
+
+const r2 = (v: number): number => Math.round(v * 100) / 100;
+const widthOf = (name: GlyphName): number => GLYPHS[name].box[2] * GAP;
+
+function headOf(n: MNote): GlyphName {
+  return n.type === 'w' ? 'noteheadWhole' : n.type === 'h' ? 'noteheadHalf' : 'noteheadBlack';
+}
+
+function accOf(acc: number): GlyphName | null {
+  return acc === 0 ? null : acc >= 2 ? 'accidentalDoubleSharp' : acc === 1 ? 'accidentalSharp' : acc === -1 ? 'accidentalFlat' : 'accidentalDoubleFlat';
+}
+
+/** Cifrele unei măsuri, centrate pe lățimea `w`, cu mijlocul la y. */
+function timeDigits(value: number, x: number, w: number, y: number): string {
+  const names = String(value).split('').map((d) => `timeSig${d}` as GlyphName);
+  const total = names.reduce((a, g) => a + GLYPHS[g].w * GAP, 0);
+  let cx = x + (w - total) / 2;
+  return names
+    .map((g) => {
+      const out = glyph(g, cx, y, 'currentColor');
+      cx += GLYPHS[g].w * GAP;
+      return out;
+    })
+    .join('');
+}
+
+const digitsWidth = (value: number): number => String(value).split('').reduce((a, d) => a + GLYPHS[`timeSig${d}` as GlyphName].w * GAP, 0);
+
 function noteSpace(n: MNote): number {
-  const acc = n.pitch && parseNote(n.pitch).acc !== 0 ? 10 : 0;
+  const acc = n.pitch && parseNote(n.pitch).acc !== 0 ? ACC_ROOM : 0;
   return 20 + 14 * Math.sqrt(n.dur) + acc;
 }
 
@@ -58,8 +103,8 @@ export function renderStaff(o: StaffOptions): StaffLayout {
   o.notes.forEach((n, i) => {
     (measures[n.measure] ??= []).push(i);
   });
-  const clefW = 34;
-  const timeW = o.time ? 24 : 0;
+  const clefW = 38;
+  const timeW = o.time ? Math.max(digitsWidth(o.time[0]), digitsWidth(o.time[1])) + 7 : 0;
 
   // împărțire pe rânduri (sisteme)
   const systems: { measures: number[][]; natural: number[] }[] = [];
@@ -102,8 +147,9 @@ export function renderStaff(o: StaffOptions): StaffLayout {
     }
     parts.push(clef(4, top));
     if (si === 0 && o.time) {
-      parts.push(`<text x="${clefW + 2}" y="${top + 18}" class="st-time">${o.time[0]}</text>`);
-      parts.push(`<text x="${clefW + 2}" y="${top + 38}" class="st-time">${o.time[1]}</text>`);
+      parts.push(
+        `<g class="st-time">${timeDigits(o.time[0], clefW + 1, timeW - 7, top + GAP)}${timeDigits(o.time[1], clefW + 1, timeW - 7, top + 3 * GAP)}</g>`,
+      );
     }
 
     let mx = start;
@@ -117,7 +163,7 @@ export function renderStaff(o: StaffOptions): StaffLayout {
       for (const i of m) {
         const n = o.notes[i];
         const w = (noteSpace(n) * inner) / naturalInner;
-        const cx = nx + (n.pitch && parseNote(n.pitch).acc !== 0 ? 10 : 0) + 4;
+        const cx = nx + (n.pitch && parseNote(n.pitch).acc !== 0 ? ACC_ROOM : 0) + 4;
         const dIdx = n.pitch ? parseNote(n.pitch).diatonic : B4;
         const y = yFor(dIdx);
         local.push({ i, x: cx, y, d: dIdx });
@@ -148,24 +194,19 @@ export function renderStaff(o: StaffOptions): StaffLayout {
           parts.push(restGlyph(n.type, p.x, mid, color));
         } else {
           const pn = parseNote(n.pitch);
+          const head = headOf(n);
+          const hw = widthOf(head);
+          const left = p.x - hw / 2;
           // linii suplimentare
-          for (let ld = E4 - 2; ld >= p.d; ld -= 2) parts.push(ledger(p.x, yFor(ld)));
-          for (let ld = E4 + 10; ld <= p.d; ld += 2) parts.push(ledger(p.x, yFor(ld)));
-          if (pn.acc !== 0) {
-            const sym = pn.acc > 0 ? '♯' : '♭';
-            parts.push(`<text x="${p.x - 17}" y="${p.y + 5}" class="st-acc" fill="${color}">${sym}</text>`);
-          }
-          const hollow = n.type === 'w' || n.type === 'h';
-          parts.push(
-            `<ellipse cx="${p.x}" cy="${p.y}" rx="6.2" ry="4.4" transform="rotate(-20 ${p.x} ${p.y})" ` +
-              (hollow
-                ? `fill="none" stroke="${color}" stroke-width="1.8"`
-                : `fill="${color}"`) +
-              ` data-i="${p.i}"/>`,
-          );
+          for (let ld = E4 - 2; ld >= p.d; ld -= 2) parts.push(ledger(left, hw, yFor(ld)));
+          for (let ld = E4 + 10; ld <= p.d; ld += 2) parts.push(ledger(left, hw, yFor(ld)));
+          const acc = accOf(pn.acc);
+          if (acc) parts.push(glyph(acc, left - ACC_GAP - widthOf(acc), p.y, color));
+          parts.push(glyph(head, left, p.y, color, ` data-i="${p.i}"`));
           if (n.dotted) {
+            // punctul stă în spațiu: dacă nota e pe linie, urcă în spațiul de deasupra
             const onLine = (p.d - E4) % 2 === 0;
-            parts.push(`<circle cx="${p.x + 11}" cy="${onLine ? p.y - 3 : p.y}" r="1.8" fill="${color}"/>`);
+            parts.push(glyph('augmentationDot', left + hw + 0.45 * GAP, onLine ? p.y - HALF : p.y, color));
           }
           if (n.type !== 'w') {
             const group = beamOf.get(k);
@@ -175,28 +216,24 @@ export function renderStaff(o: StaffOptions): StaffLayout {
                 const pts = group.map((g) => local[g]);
                 const avg = pts.reduce((a, q) => a + q.d, 0) / pts.length;
                 const up = avg < B4;
-                const tip = up ? Math.min(...pts.map((q) => q.y)) - 30 : Math.max(...pts.map((q) => q.y)) + 30;
+                const tip = up ? Math.min(...pts.map((q) => q.y)) - STEM_LEN + 3 : Math.max(...pts.map((q) => q.y)) + STEM_LEN - 3;
                 const gColor = COLORS[states[pts[0].i] ?? 'default'];
                 pts.forEach((q) => {
-                  const sx = up ? q.x + 5.6 : q.x - 5.6;
-                  const c = COLORS[states[q.i] ?? 'default'];
-                  parts.push(`<line x1="${sx}" y1="${q.y}" x2="${sx}" y2="${tip}" stroke="${c}" stroke-width="1.4"/>`);
+                  parts.push(stem(q.x, q.y, tip, up, COLORS[states[q.i] ?? 'default']));
                 });
-                const x1 = (up ? pts[0].x + 5.6 : pts[0].x - 5.6) - 0.7;
-                const x2 = (up ? pts[pts.length - 1].x + 5.6 : pts[pts.length - 1].x - 5.6) + 0.7;
-                const t = up ? 0 : -4.5;
-                parts.push(`<rect x="${x1}" y="${tip + t}" width="${x2 - x1}" height="4.5" fill="${gColor}"/>`);
+                const x1 = stemX(pts[0].x, up) - STEM_W / 2;
+                const x2 = stemX(pts[pts.length - 1].x, up) + STEM_W / 2;
+                parts.push(`<rect x="${r2(x1)}" y="${r2(up ? tip : tip - BEAM_H)}" width="${r2(x2 - x1)}" height="${BEAM_H}" fill="${gColor}"/>`);
               }
             } else {
               const up = p.d < B4;
-              const sx = up ? p.x + 5.6 : p.x - 5.6;
-              const tip = up ? p.y - 33 : p.y + 33;
-              parts.push(`<line x1="${sx}" y1="${p.y}" x2="${sx}" y2="${tip}" stroke="${color}" stroke-width="1.4"/>`);
+              const tip = up ? p.y - STEM_LEN : p.y + STEM_LEN;
+              parts.push(stem(p.x, p.y, tip, up, color));
               if (n.type === 'e' || n.type === 's') {
-                const dir = up ? 1 : -1;
-                parts.push(
-                  `<path d="M${sx} ${tip} c 1 ${7 * dir}, 11 ${9 * dir}, 7 ${21 * dir}" fill="none" stroke="${color}" stroke-width="1.8"/>`,
-                );
+                const flag = (n.type === 'e' ? (up ? 'flag8thUp' : 'flag8thDown') : up ? 'flag16thUp' : 'flag16thDown') as GlyphName;
+                // ancora steagului se așază pe vârful codiței
+                const anchor = (GLYPHS[flag] as Glyph).a?.[up ? 'stemUpNW' : 'stemDownSW'] ?? [0, 0];
+                parts.push(glyph(flag, stemX(p.x, up) - STEM_W / 2 - anchor[0] * GAP, tip + anchor[1] * GAP, color));
               }
             }
           }
@@ -211,8 +248,9 @@ export function renderStaff(o: StaffOptions): StaffLayout {
       const isFinal = isLastSys && mi === sys.measures.length - 1 && !o.noFinalBar;
       const bx = Math.min(mx, width - 4);
       if (isFinal) {
-        parts.push(`<line x1="${bx - 5}" y1="${top}" x2="${bx - 5}" y2="${bottom}" class="st-bar"/>`);
-        parts.push(`<rect x="${bx - 3}" y="${top}" width="3.5" height="${4 * GAP}" class="st-final"/>`);
+        const thick = ENGRAVING.thickBarlineThickness * GAP;
+        parts.push(`<line x1="${r2(bx - thick - 4.8)}" y1="${top}" x2="${r2(bx - thick - 4.8)}" y2="${bottom}" class="st-bar"/>`);
+        parts.push(`<rect x="${r2(bx - thick)}" y="${top}" width="${thick}" height="${4 * GAP}" class="st-final"/>`);
       } else if (!o.noFinalBar || mi < sys.measures.length - 1) {
         parts.push(`<line x1="${bx}" y1="${top}" x2="${bx}" y2="${bottom}" class="st-bar"/>`);
       }
@@ -228,36 +266,32 @@ export function renderStaff(o: StaffOptions): StaffLayout {
   return { svg, width, height, positions };
 }
 
-/** Cheia sol desenată ca traseu propriu (nu depinde de fonturi cu simboluri muzicale). */
-export const CLEF_PATH =
-  'M14 33 C9 33 8 26 13 24 C19 22 23 28 20 34 C17 40 6 40 4 32 C2 24 10 17 15 11 ' +
-  'C20 5 21 -4 17 -8 C13 -11 10 -3 12 6 L16 44 C17 50 12 53 9 50';
-
+/** Cheia sol: originea semnului stă pe linia lui Sol (a doua de jos). */
 function clef(x: number, top: number): string {
-  return (
-    `<g transform="translate(${x} ${top})" class="st-clef">` +
-    `<path d="${CLEF_PATH}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<circle cx="10.5" cy="47.5" r="2.6" fill="currentColor"/></g>`
-  );
+  return `<g class="st-clef">${glyph('gClef', x + 1, top + 3 * GAP, 'currentColor')}</g>`;
 }
 
-function ledger(x: number, y: number): string {
-  return `<line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" class="st-line"/>`;
+/** Linia suplimentară: iese puțin în afara capului de notă, de o parte și de alta. */
+function ledger(left: number, headWidth: number, y: number): string {
+  return `<line x1="${r2(left - LEDGER_EXT)}" y1="${y}" x2="${r2(left + headWidth + LEDGER_EXT)}" y2="${y}" class="st-ledger"/>`;
+}
+
+/** Mijlocul codiței: lipită de marginea dreaptă a capului când urcă, de cea stângă când coboară. */
+function stemX(cx: number, up: boolean): number {
+  const half = widthOf('noteheadBlack') / 2 - STEM_W / 2;
+  return up ? cx + half : cx - half;
+}
+
+function stem(cx: number, y: number, tip: number, up: boolean, color: string): string {
+  const x = r2(stemX(cx, up));
+  // codița pornește din locul unde capul de notă o primește, nu din mijlocul lui
+  const a = GLYPHS.noteheadBlack.a;
+  const y0 = r2(y - (up ? a.stemUpSE[1] : a.stemDownNW[1]) * GAP);
+  return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${r2(tip)}" stroke="${color}" stroke-width="${STEM_W}"/>`;
 }
 
 function restGlyph(type: string, x: number, mid: number, color: string): string {
-  switch (type) {
-    case 'w':
-      return `<rect x="${x - 6}" y="${mid - GAP}" width="12" height="5" fill="${color}"/>`;
-    case 'h':
-      return `<rect x="${x - 6}" y="${mid - 5}" width="12" height="5" fill="${color}"/>`;
-    case 'e':
-      return (
-        `<circle cx="${x - 2}" cy="${mid - 5}" r="2.4" fill="${color}"/>` +
-        `<path d="M${x - 2} ${mid - 3} Q ${x + 2} ${mid - 2} ${x + 4} ${mid - 7} L ${x} ${mid + 9}" fill="none" stroke="${color}" stroke-width="1.6"/>`
-      );
-    default:
-      // pauza de pătrime
-      return `<path d="M${x - 2} ${mid - 15} l6 7 l-5 6 l6 7 q-7 -3 -5 5" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  }
+  // pauza de notă întreagă atârnă de linia a patra; celelalte se raportează la linia din mijloc
+  const name: GlyphName = type === 'w' ? 'restWhole' : type === 'h' ? 'restHalf' : type === 'e' ? 'rest8th' : type === 's' ? 'rest16th' : 'restQuarter';
+  return glyph(name, x - widthOf(name) / 2, type === 'w' ? mid - GAP : mid, color);
 }

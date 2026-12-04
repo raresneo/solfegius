@@ -17,6 +17,7 @@ import {
 import type { DoMode, EarProfile, EarSession, Kind, Question } from './core.ts';
 import { EAR_KEY, loadEar, logEar, saveEar } from './store.ts';
 import { playEvs, stopEvs, withCtx } from './play.ts';
+import { clearInstr, instrCard, renderInstr } from './instr.ts';
 
 export interface AuzCtx {
   app: HTMLElement;
@@ -60,7 +61,7 @@ const SUB: Record<Kind, string> = {
 };
 
 /** Exercițiile ascund bara de jos (mod concentrat). */
-export const auzFocus = (parts: string[]): boolean => ROUTES.includes(parts[0] ?? '');
+export const auzFocus = (parts: string[]): boolean => ROUTES.includes(parts[0] ?? '') || (parts[0] === 'instrumente' && !!parts[1]);
 
 const sign = (c: number): string => (c > 0 ? `+${c}` : String(c));
 const btn = (label: string, on: () => void, cls = 'btn'): HTMLButtonElement => h('button', { class: cls, onclick: on }, label);
@@ -100,6 +101,7 @@ export function auzStats(): { level: number; seen: number; acc: number; started:
 
 export function clearAuz(): void {
   localStorage.removeItem(EAR_KEY);
+  clearInstr();
 }
 
 function levelUp(p: EarProfile, again: () => void): HTMLElement | null {
@@ -153,6 +155,8 @@ function hub(c: AuzCtx): () => void {
         h('span', { class: 'az-bar', title: 'Drumul spre nivelul următor' }, h('i', { style: `width:${Math.round(Math.min(1, k.n / NEED) * (k.n ? Math.min(1, k.acc / 0.85) : 0) * 100)}%` }))),
       h('span', { class: 'badge' }, doneToday(p, k.kind) ? '✓ azi' : k.ready ? '★' : k.n ? `${Math.round(k.acc * 100)}%` : '›'))))),
     h('p', { class: 'muted small' }, `Bara arată drumul spre E${Math.min(8, L.n + 1)}: ${NEED} răspunsuri recente cu cel puțin 85% corecte la fiecare exercițiu.`),
+    h('h2', { class: 'vc-h2' }, 'Instrumentele orchestrei'),
+    instrCard(),
     h('h2', { class: 'vc-h2' }, 'Punctele slabe'),
     weak.length || conf.length
       ? h('div', { class: 'vc-card az-weak' },
@@ -509,6 +513,7 @@ function vCanta(c: AuzCtx): () => void {
 /** Intrarea în modul Auzul: #/auz, #/auz/<exercițiu>. */
 export function renderAuz(c: AuzCtx, parts: string[]): () => void {
   const r = parts[0] ?? '';
+  if (r === 'instrumente') return renderInstr(c.app, parts.slice(1));
   if (r === 'canta') return vCanta(c);
   if (r === 'slabe') return vSlabe(c);
   if (r === 'plasare') return vPlasare(c);
