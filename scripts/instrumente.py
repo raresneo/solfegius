@@ -15,22 +15,9 @@ UA = "LiricoBot/0.1 (https://github.com/raresneo/solfegius; aplicatie educationa
 VSCO = "sgossner/VSCO-2-CE"
 FREE = re.compile(r"^(CC0|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
 
-# id, fotografia de pe Commons, felul ei („produs” = instrument decupat pe alb; „foto” = fotografie cu fundal), dosarul de sunete
-INSTRUMENTS = [
-    ("vioara", "File:Violin VL100.png", "produs", "Strings/Solo Violin/Arco Vib"),
-    ("violoncel", "File:Cello front side.png", "produs", "Strings/Cello Section/susvib"),
-    ("contrabas", "File:AGK bass1 full.jpg", "produs", "Strings/Solo Contrabass/SusVib"),
-    ("harpa", "File:Harp MET 1971.152.2.jpeg", "foto", "Strings/Harp"),
-    ("flaut", "File:Yamaha Flute YFL-482H.tif", "produs", "Woodwinds/Flute/susvib"),
-    ("oboi", "File:Yamaha Oboe YOB-831.tif", "produs", "Woodwinds/Oboe/Vib"),
-    ("clarinet", "File:Yamaha Clarinet YCL-457II-22.png", "produs", "Woodwinds/Clarinet/susLong"),
-    ("fagot", "File:Yamaha Bassoon YFG-812 II.tif", "produs", "Woodwinds/Bassoon/vib"),
-    ("corn", "File:Yamaha Horn YHR-667V.png", "produs", "Brass/F Horn/sus"),
-    ("trompeta", "File:Yamaha Trumpet YTR-8335LA.tif", "produs", "Brass/Trumpet/susvib"),
-    ("trombon", "File:Yamaha Tenor trombone YSL-882OR.tif", "produs", "Brass/Tenor Trombone/vib"),
-    ("tuba", "File:Yamaha Contrabass tuba YBB-641.tif", "produs", "Brass/Tuba/sus"),
-    ("timpani", "File:Dresden - Timpani kettle drums in the Semper Opera House - 2517.jpg", "foto", "Percussion/Timpani"),
-]
+# Lista e în scripts/instrumente.json: id, fotografia de pe Commons, felul ei („produs” = instrument decupat pe alb;
+# „foto” = fotografie cu fundal, decupată pătrat; „intreg” = fotografie întreagă), dosarul de sunete din VSCO și, unde numele fișierelor nu spun nota, fișierele alese.
+CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instrumente.json")
 
 SEMI = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 NOTE = re.compile(r"(?:^|_)([A-G])(#?)(-?\d)(?=_|\.)")
@@ -85,10 +72,15 @@ def size_of(path):
 
 
 def make_photo(src, dst, kind):
-    """Pătrat de 480 px. „produs”: fundal alb, tăiat pe contur; instrumentele lungi și subțiri se așază pe diagonală."""
+    """Pătrat de 480 px. „produs”: fundal alb, tăiat pe contur; instrumentele lungi și subțiri se așază pe diagonală.
+    „foto”: decupaj pătrat din mijloc. „intreg”: toată fotografia, cu margini de culoarea fundalului ei."""
     tmp = dst + ".png"
     if kind == "foto":
         run("convert", src + "[0]", "-auto-orient", "-resize", "480x480^", "-gravity", "center", "-extent", "480x480", tmp)
+    elif kind == "intreg":
+        # toată fotografia încape în pătrat; marginile iau culoarea colțului ei, ca să nu se vadă o ramă
+        corner = run("convert", src + "[0]", "-format", "%[pixel:p{3,3}]", "info:").strip()
+        run("convert", src + "[0]", "-auto-orient", "-resize", "480x480", "-background", corner, "-gravity", "center", "-extent", "480x480", tmp)
     else:
         run("convert", src + "[0]", "-auto-orient", "-background", "white", "-alpha", "remove", "-alpha", "off",
             "-bordercolor", "white", "-border", "2", "-fuzz", "6%", "-trim", "+repage", tmp)
@@ -166,7 +158,8 @@ def main():
     token = os.environ.get("GITHUB_TOKEN")
     tmp = tempfile.mkdtemp()
     items, problems = [], []
-    for iid, title, kind, folder in INSTRUMENTS:
+    for cfg in json.load(open(CONFIG, encoding="utf-8")):
+        iid, title, kind, folder = cfg["id"], cfg["photo"], cfg["kind"], cfg["sounds"]
         entry = {"id": iid}
         try:
             info = commons_info(title)
@@ -179,7 +172,10 @@ def main():
         names = []
         try:
             names = vsco_list(folder, token)
-            picked = pick_notes(names)
+            picked = cfg.get("files") or pick_notes(names)
+            missing = [n for n in picked if n not in names]
+            if missing:
+                raise RuntimeError(f"lipsesc din dosar: {', '.join(missing)}")
             sounds = []
             for k, name in enumerate(picked, 1):
                 raw = os.path.join(tmp, f"{iid}-{k}.wav")

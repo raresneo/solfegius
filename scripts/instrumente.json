@@ -1,0 +1,85 @@
+[
+ {
+  "id": "vioara",
+  "photo": "File:Violin VL100.png",
+  "kind": "produs",
+  "sounds": "Strings/Solo Violin/Arco Vib"
+ },
+ {
+  "id": "violoncel",
+  "photo": "File:Cello front side.png",
+  "kind": "produs",
+  "sounds": "Strings/Cello Section/susvib"
+ },
+ {
+  "id": "contrabas",
+  "photo": "File:AGK bass1 full.jpg",
+  "kind": "produs",
+  "sounds": "Strings/Solo Contrabass/SusVib"
+ },
+ {
+  "id": "harpa",
+  "photo": "File:Doubleactionpedalharp.jpg",
+  "kind": "intreg",
+  "sounds": "Strings/Harp"
+ },
+ {
+  "id": "flaut",
+  "photo": "File:Yamaha Flute YFL-482H.tif",
+  "kind": "produs",
+  "sounds": "Woodwinds/Flute/susvib"
+ },
+ {
+  "id": "oboi",
+  "photo": "File:Yamaha Oboe YOB-831.tif",
+  "kind": "produs",
+  "sounds": "Woodwinds/Oboe/Vib"
+ },
+ {
+  "id": "clarinet",
+  "photo": "File:Yamaha Clarinet YCL-457II-22.png",
+  "kind": "produs",
+  "sounds": "Woodwinds/Clarinet/susLong"
+ },
+ {
+  "id": "fagot",
+  "photo": "File:Yamaha Bassoon YFG-812 II.tif",
+  "kind": "produs",
+  "sounds": "Woodwinds/Bassoon/vib"
+ },
+ {
+  "id": "corn",
+  "photo": "File:Yamaha Horn YHR-667V.png",
+  "kind": "produs",
+  "sounds": "Brass/F Horn/sus"
+ },
+ {
+  "id": "trompeta",
+  "photo": "File:Yamaha Trumpet YTR-8335LA.tif",
+  "kind": "produs",
+  "sounds": "Brass/Trumpet/susvib"
+ },
+ {
+  "id": "trombon",
+  "photo": "File:Yamaha Tenor trombone YSL-882OR.tif",
+  "kind": "produs",
+  "sounds": "Brass/Tenor Trombone/vib"
+ },
+ {
+  "id": "tuba",
+  "photo": "File:Yamaha Contrabass tuba YBB-641.tif",
+  "kind": "produs",
+  "sounds": "Brass/Tuba/sus"
+ },
+ {
+  "id": "timpani",
+  "photo": "File:Civic Orchestra of Chicago Timpani.jpg",
+  "kind": "foto",
+  "sounds": "Percussion/Timpani",
+  "files": [
+   "Timpani1_Hit_v3_rr1_Sum.wav",
+   "Timpani3_Hit_v3_rr1_Sum.wav",
+   "Timpani5_Hit_v3_rr1_Sum.wav"
+  ]
+ }
+]
