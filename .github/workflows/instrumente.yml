@@ -1,0 +1,47 @@
+name: instrumente
+# Aduce fotografiile (Wikimedia Commons) și sunetele (VSCO 2 CE) instrumentelor orchestrei în public/instrumente.
+# Pornește manual (Actions › instrumente › Run workflow) sau când se schimbă media/instrumente.txt pe o ramură.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['media/instrumente.txt']
+permissions:
+  contents: write
+concurrency:
+  group: instrumente-${{ github.ref }}
+jobs:
+  instrumente:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instrumente de lucru
+        shell: bash
+        run: |
+          { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg imagemagick webp; } 2>&1 | tail -5 | tee /tmp/1-unelte.txt
+      - name: Fotografii și sunete
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/instrumente.py 2>&1 | tee /tmp/2-instrumente.txt
+      - name: Commit
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # jurnalul rămâne în ramură doar dacă ceva a picat, ca să se vadă ce
+          git rm -q --ignore-unmatch media/instrumente-jurnal.txt
+          if [ "${{ job.status }}" != "success" ]; then
+            for f in /tmp/1-unelte.txt /tmp/2-instrumente.txt; do
+              if [ -f "$f" ]; then echo "== $f"; tail -60 "$f"; fi
+            done > media/instrumente-jurnal.txt
+            git add media/instrumente-jurnal.txt
+          fi
+          if [ -d public/instrumente ]; then git add public/instrumente; fi
+          if git diff --cached --quiet; then echo "nimic nou"; exit 0; fi
+          git commit -m "instrumente: fotografii și sunete"
+          git push origin HEAD:${{ github.ref_name }}

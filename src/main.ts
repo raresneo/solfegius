@@ -7,7 +7,7 @@ import { buildPath, findSkill, greeting, SKILLS, skillItems, skillProgress, week
 import type { ExRef, PathNode, PathUnit, Skill } from './ui/model.ts';
 import { icon, KIND_ICON } from './ui/icons.ts';
 import type { IconName } from './ui/icons.ts';
-import { audioCtx, newVoice, playCadence } from './audio/audio.ts';
+import { audioCtx, loadPiano, newVoice, playCadence } from './audio/audio.ts';
 import type { Voice } from './audio/audio.ts';
 import type { ExCtx } from './ui/exercises/types.ts';
 import { runNotes } from './ui/exercises/notes.ts';
@@ -428,6 +428,11 @@ function viewProgress(): void {
         location.reload();
       }
     } }, 'Resetează progresul'),
+    h('p', { class: 'muted small credits' },
+      'Pianul: „Salamander Grand Piano V3” de Alexander Holm, licență CC BY 3.0, tăiat, acordat la La = 440 și egalizat pentru Lirico. ',
+      'Semnele de partitură: contururi derivate din fontul Bravura © Steinberg Media Technologies GmbH, licență SIL OFL 1.1. ',
+      'Instrumentele orchestrei: fotografii de pe Wikimedia Commons (autorul și licența sunt în fișa fiecărui instrument), sunete din VSCO 2 Community Edition de Versilian Studios, CC0.',
+    ),
   );
 }
 
@@ -522,6 +527,11 @@ function route(): void {
 
 window.addEventListener('hashchange', route);
 route();
+
+// pianul real se încarcă în fundal de la deschidere; până atunci (și fără internet la prima deschidere) cântă cel sintetizat
+void loadPiano().then((real) => {
+  if (real) document.documentElement.dataset.pian = 'real';
+});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('./sw.js').catch(() => undefined);

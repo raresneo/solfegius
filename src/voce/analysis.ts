@@ -125,10 +125,28 @@ export function vibrato(fr: Frame[]): Vibrato | null {
     } else if (s === sign && Math.abs(r[i]) > Math.abs(peak)) peak = r[i];
   }
   if (cross.length < 4) return null;
-  const span = cross[cross.length - 1] - cross[0];
+  // Vibrato-ul pornește des abia după o secundă de ton drept. Micile tremurături dinainte trec și ele pragul de 3 cenți,
+  // dar sunt rare și mici: numărate împreună cu vibrato-ul, îi scad viteza și amplitudinea. Păstrăm doar cel mai lung șir
+  // de semi-oscilații la rând care au măcar 40% din amplitudinea celor mari.
+  const big = [...peaks].sort((a, b) => a - b)[Math.floor(peaks.length * 0.75)];
+  const need = Math.max(6, 0.4 * big);
+  let from = 1;
+  let to = 0;
+  for (let i = 1, start = 1; i <= peaks.length; i++) {
+    if (i < peaks.length && peaks[i] >= need) continue;
+    if (i - start > to - from + 1) {
+      from = start;
+      to = i - 1;
+    }
+    start = i + 1;
+  }
+  const halves = to - from + 1;
+  if (halves < 3) return null;
+  // semi-oscilația i ține de la trecerea i−1 la trecerea i
+  const span = cross[to] - cross[from - 1];
   if (span <= 0) return null;
-  const rate = (cross.length - 1) / 2 / span;
-  const extent = median(peaks);
+  const rate = halves / 2 / span;
+  const extent = median(peaks.slice(from, to + 1));
   if (extent < 8 || rate < 3 || rate > 9) return null;
   return { rate: Math.round(rate * 10) / 10, extent: Math.round(extent) };
 }
@@ -298,7 +316,10 @@ export function messa(fr: Frame[]): Messa | null {
   };
   const start = avg(0, 0.6);
   const end = avg(dur - 0.6, dur);
-  const cAt = (a: number, b: number) => median(f.filter((x) => x.t >= a && x.t <= b).map((x) => x.cents));
+  // Centrul notei se ia de pe curba netezită (fără vibrato), nu de pe cadrele brute: cu vibrato larg, mediana a 0,8 s de
+  // cadre brute se mută singură cu până la 25 de cenți, după cum cad oscilațiile în fereastră, și ieșea o coborâre falsă.
+  const center = smooth(f, 0.4);
+  const cAt = (a: number, b: number) => median(center.filter((_, i) => f[i].t >= a && f[i].t <= b));
   const tp = f[pk].t;
   return {
     rise: Math.round((db[pk] - start) * 10) / 10,

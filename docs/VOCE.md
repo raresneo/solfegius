@@ -85,8 +85,8 @@ Teste: `tests/voce-tehnici.test.ts` și pașii noi din `tests/e2e/voce.mjs`.
 Ce a arătat deja testul, pe voce sintetică:
 
 - amplitudinea vibrato-ului afișată e cam 85% din cea cântată, pentru că fereastra de 43 ms netezește vârfurile;
-- când vibrato-ul pornește după o secundă, viteza iese cu 0,6–0,7 mai mică (5,6 apare ca 4,9–5,0). E marcat „de făcut” în test;
-- la messa di voce cu vibrato larg (±70 de cenți), aplicația poate spune „În forte ai coborât” cu până la 25 de cenți, deși nota a stat pe loc: compară mediane pe 0,8 s. Tot „de făcut”; din aceeași cauză testul pe ecran al messei pică din când în când;
+- când vibrato-ul pornea după o secundă, viteza ieșea cu 0,6–0,7 mai mică (5,6 apărea ca 4,9–5,0). Reparat în v0.10.0: se numără doar cel mai lung șir de oscilații mari, fără tremurul dinaintea vibrato-ului. Pe 60 de combinații abaterea e de cel mult 0,2 pe secundă;
+- la messa di voce cu vibrato larg (±70 de cenți), aplicația putea spune „În forte ai coborât” cu până la 25 de cenți, deși nota stătea pe loc, iar testul pe ecran al messei pica din când în când. Reparat în v0.10.0: centrul notei se ia de pe curba netezită. Pe 112 combinații mutarea falsă e de cel mult 3 cenți, iar o urcare reală de 30 de cenți tot se vede. Măsurătorile se refac cu `node tests/diag/vibrato.ts`;
 - granița dintre „ton drept” și „vibrato discret” depinde de cât tremură firesc vocea. Asta se stabilește doar cu înregistrări reale.
 
 ## Încălzirea ghidată (v0.7.0)

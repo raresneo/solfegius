@@ -116,11 +116,15 @@ test('vibrato real: viteza iese exact, amplitudinea ceva mai mică decât cea c�
   assert.deepEqual([rel.straightFirst, rel.vibLater], [true, true]);
 });
 
-// Găsit de acest test: când vibrato-ul pornește după o secundă (cum se întâmplă des), analiza numără și micile treceri
-// din partea dreaptă a notei, iar viteza iese 4,9–5,0 în loc de 5,6. Rămâne „de făcut” până se repară vibrato() din analysis.ts.
-test('vibrato care pornește târziu: viteza rămâne cea cântată', { todo: 'vibrato() ia și tremurul dinaintea vibrato-ului: 5,6 pe secundă iese 4,9–5,0' }, () => {
-  const m = through([QUIET, { sec: 4, midi: 57, vib: { rate: 5.6, extent: 50, from: 1.2 } }, QUIET], { kind: 'nota', target: 'La3' });
-  between(m, 'vibRate', 5.4, 5.8, 'viteza');
+// Găsit de acest test: când vibrato-ul pornește după o secundă (cum se întâmplă des), analiza număra și micile treceri
+// din partea dreaptă a notei, iar viteza ieșea 4,9–5,0 în loc de 5,6. Reparat în v0.10.0: vibrato() din analysis.ts ia doar
+// cel mai lung șir de oscilații mari. Mai multe cazuri: node tests/diag/vibrato.ts
+test('vibrato care pornește târziu: viteza și amplitudinea rămân cele cântate', () => {
+  for (const from of [0.8, 1.2, 2]) {
+    const m = through([QUIET, { sec: 4, midi: 57, vib: { rate: 5.6, extent: 50, from } }, QUIET], { kind: 'nota', target: 'La3' });
+    between(m, 'vibRate', 5.35, 5.85, `viteza, vibrato pornit la ${from} s`);
+    between(m, 'vibExtent', 37, 50, `amplitudinea, vibrato pornit la ${from} s`);
+  }
 });
 
 test('greșelile se văd: nota care coboară, atacul de jos, nota cu un sfert de ton prea jos', () => {
@@ -169,14 +173,19 @@ test('messa di voce: crescendo și decrescendo măsurate, vârful la mijloc, not
   between(sharp, 'pitchShift', 20, 30, 'urcă 30 de cenți în forte');
 });
 
-// Găsit de acest test: messa() compară mediana a 0,8 s din forte cu mediana primelor 0,8 s. Cu vibrato larg (±70 de cenți e
-// obișnuit la cântul clasic) mediana pe atât de puține oscilații se mută singură, iar aplicația spune „În forte ai coborât”
-// deși nota a stat pe loc. Același lucru face ca testul pe ecran al messei să pice din când în când.
-test('messa di voce cu vibrato larg: intonația pe loc nu e luată drept coborâre', { todo: 'messa() ia mediana pe 0,8 s: la ±70 de cenți iese o coborâre falsă de până la 25 de cenți' }, () => {
+// Găsit de acest test: messa() compara mediana a 0,8 s din forte cu mediana primelor 0,8 s. Cu vibrato larg (±70 de cenți e
+// obișnuit la cântul clasic) mediana pe atât de puține oscilații se muta singură, iar aplicația spunea „În forte ai coborât”
+// deși nota stătea pe loc. Tot de aici pica din când în când testul pe ecran al messei. Reparat în v0.10.0: centrul se ia
+// de pe curba netezită, fără vibrato.
+test('messa di voce cu vibrato larg: intonația pe loc nu e luată drept coborâre, iar urcarea adevărată tot se vede', () => {
   for (const rate of [5, 5.5, 6]) {
-    const m = through([QUIET, { sec: 6, midi: 57, amp: swell, vib: { rate, extent: 70 } }, QUIET], { kind: 'messa', target: 'La3' });
-    between(m, 'pitchShift', -10, 10, `vibrato de ${rate} pe secundă`);
+    for (const extent of [50, 70, 90]) {
+      const m = through([QUIET, { sec: 6, midi: 57, amp: swell, vib: { rate, extent } }, QUIET], { kind: 'messa', target: 'La3' });
+      between(m, 'pitchShift', -6, 6, `vibrato de ${rate} pe secundă, ±${extent} de cenți`);
+    }
   }
+  const sharp = through([QUIET, { sec: 6, midi: (t) => 57 + 0.3 * (1 - Math.abs(t - 3) / 3), amp: swell, vib: { rate: 5.5, extent: 60 } }, QUIET], { kind: 'messa', target: 'La3' });
+  between(sharp, 'pitchShift', 17, 30, 'urcă 30 de cenți în forte, cu vibrato');
 });
 
 test('sirena: alunecarea legată trece, saltul și oprirea sunt numărate', () => {

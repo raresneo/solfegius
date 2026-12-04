@@ -53,3 +53,37 @@
 
 /* Progres: cartonașele de nivel duc la antrenor */
 a.stat { color: inherit; text-decoration: none; }
+
+/* ───────── instrumentele orchestrei ───────── */
+.ig-fam { margin: 16px 0 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ig-tile, .iq-card {
+  display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; border-radius: 20px; background: #fff; color: #1d1a16;
+  border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); text-decoration: none; font: inherit; cursor: pointer;
+  transition: transform 0.14s var(--ease-out), box-shadow 0.2s, outline-color 0.2s; -webkit-tap-highlight-color: transparent;
+}
+.ig-tile:active, .iq-card:active { transform: scale(0.96); }
+.ig-img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; }
+.ig-tile span, .iq-card span { padding: 7px 6px 9px; font-weight: 700; font-size: 0.86rem; text-align: center; background: #f4f1ea; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.ig-hero { margin: 4px auto 14px; max-width: 300px; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); animation: rise 0.3s var(--ease-out) both; }
+.ig-play { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ig-play [data-play="motiv"] { grid-column: 1 / -1; }
+.ig-fb { min-height: 1.2em; margin: 0; }
+.ig-credit { margin-top: 12px; line-height: 1.45; }
+.ig-card { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.ig-card .lt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ig-strip { display: grid; grid-template-columns: repeat(2, 30px); gap: 3px; flex: none; }
+.ig-strip .ig-img { width: 30px; border-radius: 8px; }
+.iq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.iq-card span { font-size: 0.95rem; }
+.iq-card[disabled] { cursor: default; opacity: 0.55; transform: none; }
+.iq-card.ok { opacity: 1; outline: 4px solid var(--ok); outline-offset: -1px; }
+.iq-card.ok span { background: #d3f5dd; color: #0d4a25; }
+.iq-card.bad { opacity: 1; outline: 4px solid var(--bad); outline-offset: -1px; }
+.iq-card.bad span { background: #fbd5d5; color: #5a1010; }
+.iq .az-fb small { display: block; font-weight: 500; line-height: 1.4; }
+.iq-next { display: block; width: 100%; margin-top: 10px; }
+.iq-next[hidden] { display: none; }
+.iq-wrong { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
+@media (min-width: 560px) { .ig-grid { grid-template-columns: repeat(4, 1fr); } .iq-grid { max-width: 460px; } }
+@media (prefers-reduced-motion: reduce) { .ig-tile, .iq-card, .ig-hero { transition: none; animation: none; } }
